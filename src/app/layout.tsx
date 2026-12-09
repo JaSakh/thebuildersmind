@@ -5,29 +5,31 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Motion from "@/components/Motion";
-import { site } from "@/lib/site";
-
+import { rootGraphJsonLd, serializeJsonLd } from "@/lib/jsonld";
+import { defaultOgImage, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
+  alternates: { canonical: "/" },
   title: { default: `${site.name}: ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
-  openGraph: { type: "website", siteName: site.name, title: site.name, description: site.description },
-  twitter: { card: "summary_large_image" },
-};
-
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: site.name,
-  url: site.url,
-  creator: {
-    "@type": "Person",
-    name: site.builtBy.name,
-    url: site.builtBy.url,
-    sameAs: [site.builtBy.url],
+  openGraph: {
+    type: "website",
+    url: `${site.url}/`,
+    siteName: site.name,
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+    images: [defaultOgImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name}: ${site.tagline}`,
+    description: site.description,
+    images: [defaultOgImage.url],
   },
 };
+
+const siteGraph = rootGraphJsonLd();
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -40,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(siteGraph) }}
         />
         {/* Scroll animations only hide content once we know scripts run; if they fail, everything shows. */}
         <script
@@ -52,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col">
         <Header />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-5">{children}</main>
+        <main id="main-content" className="mx-auto w-full max-w-6xl flex-1 px-5">{children}</main>
         <Footer />
         <Motion />
       </body>

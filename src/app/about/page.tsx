@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
-import { site } from "@/lib/site";
+import { serializeJsonLd } from "@/lib/jsonld";
+import { pageMetadata, site } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "About & FAQ",
-  description: `What ${site.name} is, who hosts it, and how founders can demo on the show.`,
-};
+export const metadata: Metadata = pageMetadata(
+  "/about/",
+  "About & FAQ",
+  `What ${site.name} is, who hosts it, and how founders can demo on the show.`,
+);
 
 const faq = [
   ["What is The Builder's Mind?", `A video show where European tech founders demo their live products and tell the real story behind them. ${site.cadence}.`],
@@ -33,7 +35,7 @@ export default function AboutPage() {
   };
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <PageHead eyebrow="About" title="Show, don't pitch.">
         {/* TODO: write 2–3 sentences in your own words about why you started the show */}
         Europe builds great products but rarely shows them off. {site.name} gives founders a stage to
@@ -78,7 +80,7 @@ export default function AboutPage() {
               key={m.name}
               href={m.linkedin}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               data-reveal
               className="spotlight group flex items-center gap-4 overflow-hidden rounded-xl border border-line bg-panel p-4 hover:-translate-y-1"
             >
@@ -86,7 +88,9 @@ export default function AboutPage() {
               <img
                 src={`${process.env.NEXT_PUBLIC_BASE_PATH}${m.photo}`}
                 alt={m.name}
-                className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-brand/40 transition duration-300 ease-out group-hover:scale-110 group-hover:ring-brand"
+                width={56}
+                height={56}
+                className="h-14 w-14 shrink-0 rounded-full object-cover object-top ring-2 ring-brand/40 transition duration-300 ease-out group-hover:scale-110 group-hover:ring-brand"
               />
               <span className="flex-1">
                 <span className="block font-semibold">{m.name}</span>

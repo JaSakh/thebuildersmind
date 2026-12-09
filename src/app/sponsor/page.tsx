@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import PageHead from "@/components/PageHead";
 import SubmitForm from "@/components/SubmitForm";
+import { pageMetadata } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Sponsor the show",
-  description: "Reach European founders, indie hackers and builders on The Builder's Mind.",
-};
+export const metadata: Metadata = pageMetadata(
+  "/sponsor/",
+  "Sponsor the show",
+  "Reach European founders, indie hackers and builders on The Builder's Mind.",
+);
 
 // TODO: replace the audience section with your real numbers when you have them
 // (YouTube Studio → Analytics → Audience). Real numbers sell sponsorships.
@@ -49,11 +51,11 @@ export default function SponsorPage() {
           className="space-y-4 rounded-2xl border border-line bg-panel p-6 md:p-8"
         >
           <div className="grid gap-4 sm:grid-cols-2">
-            <div><label className="label" htmlFor="s-name">Name</label><input id="s-name" name="name" required className="input" /></div>
-            <div><label className="label" htmlFor="s-email">Work email</label><input id="s-email" name="email" type="email" required className="input" /></div>
+            <div><label className="label" htmlFor="s-name">Name</label><input id="s-name" name="name" required className="input" placeholder="Alex Lindqvist" /></div>
+            <div><label className="label" htmlFor="s-email">Work email</label><input id="s-email" name="email" type="email" required className="input" placeholder="alex@company.com" /></div>
           </div>
-          <div><label className="label" htmlFor="s-company">Company</label><input id="s-company" name="company" required className="input" /></div>
-          <div><label className="label" htmlFor="s-msg">What would you like to promote?</label><textarea id="s-msg" name="message" rows={4} className="input" /></div>
+          <div><label className="label" htmlFor="s-company">Company</label><input id="s-company" name="company" required className="input" placeholder="Acme DevTools" /></div>
+          <div><label className="label" htmlFor="s-msg">What would you like to promote?</label><textarea id="s-msg" name="message" rows={4} className="input" placeholder="Tell us about your product, target audience, and preferred timing…" /></div>
         </SubmitForm>
       </div>
     </>

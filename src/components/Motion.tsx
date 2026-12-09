@@ -14,20 +14,31 @@ export default function Motion() {
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const canHover = matchMedia("(hover: hover) and (pointer: fine)").matches;
 
+    const revealEl = (el: HTMLElement, delayMs = 0) => {
+      if (el.hasAttribute("data-in")) return;
+      if (delayMs > 0) el.style.setProperty("--d", `${delayMs}ms`);
+      el.setAttribute("data-in", "");
+      reveal.unobserve(el);
+    };
+
     // Everything that enters the view together is staggered, one after the other.
     const reveal = new IntersectionObserver(
       (entries) => {
         entries
           .filter((e) => e.isIntersecting)
           .forEach((e, i) => {
-            const el = e.target as HTMLElement;
-            el.style.setProperty("--d", `${Math.min(i, 8) * 75}ms`);
-            el.setAttribute("data-in", "");
-            reveal.unobserve(el);
+            revealEl(e.target as HTMLElement, Math.min(i, 4) * 50);
           });
       },
-      { rootMargin: "0px 0px -6% 0px" },
+      { rootMargin: "120px 0px 80px 0px", threshold: 0 },
     );
+
+    const revealAboveFold = () => {
+      const cutoff = innerHeight + 120;
+      document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])").forEach((el) => {
+        if (el.getBoundingClientRect().top <= cutoff) revealEl(el, 0);
+      });
+    };
 
     const count = new IntersectionObserver(
       (entries) => {
@@ -38,20 +49,25 @@ export default function Motion() {
           const target = Number(el.dataset.count);
           const started = performance.now();
           const tick = (now: number) => {
-            const t = Math.min((now - started) / 1400, 1);
+            const t = Math.min((now - started) / 1100, 1);
             el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 4))));
             if (t < 1) requestAnimationFrame(tick);
           };
           requestAnimationFrame(tick);
         }
       },
-      { threshold: 0.6 },
+      { threshold: 0.4 },
     );
 
     // Tracked per run (not on the element), so a re-run of this effect starts clean.
     const seen = new WeakSet<Element>();
     const scan = () => {
+      const cutoff = innerHeight + 120;
       document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-in])").forEach((el) => {
+        if (el.getBoundingClientRect().top <= cutoff) {
+          revealEl(el, 0);
+          return;
+        }
         if (seen.has(el)) return;
         seen.add(el);
         reveal.observe(el);
@@ -72,7 +88,7 @@ export default function Motion() {
     });
     mutations.observe(document.body, { childList: true, subtree: true });
 
-    // Scroll progress bar and header state
+    // Scroll progress bar, header state, and catch-up reveal for fast/jump scrolling
     let ticking = false;
     const paint = () => {
       ticking = false;
@@ -80,6 +96,7 @@ export default function Motion() {
       const bar = document.querySelector<HTMLElement>(".scroll-progress");
       if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(scrollY / max, 1) : 0})`;
       document.querySelector("header")?.toggleAttribute("data-scrolled", scrollY > 12);
+      revealAboveFold();
     };
     const onScroll = () => {
       if (ticking) return;

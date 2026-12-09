@@ -29,9 +29,15 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur transition-[background-color,box-shadow] duration-300">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 md:h-16">
         <Logo />
-        <nav className="hidden items-center gap-7 text-sm text-mute md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 text-sm text-mute md:flex">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} data-active={active(n.href)} className="nav-link hover:text-ink">
               {n.label}
@@ -43,9 +49,14 @@ export default function Header() {
           <span className="hidden sm:inline">Demo on the show</span>
         </Link>
       </div>
-      <nav className="flex gap-5 overflow-x-auto border-t border-line/70 px-5 py-2.5 text-sm text-mute md:hidden">
+      <nav aria-label="Mobile" className="flex gap-2 overflow-x-auto border-t border-line/70 px-3 text-sm text-mute md:hidden">
         {nav.map((n) => (
-          <Link key={n.href} href={n.href} data-active={active(n.href)} className="nav-link shrink-0 hover:text-ink">
+          <Link
+            key={n.href}
+            href={n.href}
+            data-active={active(n.href)}
+            className="nav-link inline-flex min-h-[44px] shrink-0 items-center px-2.5 hover:text-ink"
+          >
             {n.label}
           </Link>
         ))}

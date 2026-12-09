@@ -40,17 +40,29 @@ export default function EpisodeBrowser() {
           onChange={(e) => setQ(e.target.value)}
           aria-label="Search episodes"
         />
-        <div className="flex gap-2">
+        <div className="flex gap-2" role="group" aria-label="Filter by format">
           {(["all", "episode", "tutorial"] as const).map((k) => (
-            <button key={k} className={chip(kind === k)} onClick={() => setKind(k)}>
+            <button
+              key={k}
+              type="button"
+              aria-pressed={kind === k}
+              className={chip(kind === k)}
+              onClick={() => setKind(k)}
+            >
               {k === "all" ? "All formats" : k === "episode" ? "Founder episodes" : "Tutorials"}
             </button>
           ))}
         </div>
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-1">
+      <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by topic">
         {["All", ...categories].map((c) => (
-          <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>
+          <button
+            key={c}
+            type="button"
+            aria-pressed={cat === c}
+            className={chip(cat === c)}
+            onClick={() => setCat(c)}
+          >
             {c}
           </button>
         ))}

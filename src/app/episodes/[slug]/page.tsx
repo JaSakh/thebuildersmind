@@ -5,14 +5,11 @@ import EpisodeCard from "@/components/EpisodeCard";
 import EpisodePlayer from "@/components/EpisodePlayer";
 import Newsletter from "@/components/Newsletter";
 import { episodes, getEpisode, related, slugOf, thumb, watchUrl } from "@/lib/episodes";
+import { episodeGraphJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { site } from "@/lib/site";
 
 const truncate = (s: string, n: number) =>
   s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n - 1)).replace(/[,;:.!?-]+$/, "") + "…";
-
-// ISO 8601 duration for search engines, e.g. 2147 -> "PT35M47S"
-const isoDuration = (sec: number) =>
-  `PT${Math.floor(sec / 3600) ? `${Math.floor(sec / 3600)}H` : ""}${Math.floor((sec % 3600) / 60)}M${sec % 60}S`;
 
 export function generateStaticParams() {
   return episodes.map((e) => ({ slug: slugOf(e) }));
@@ -28,10 +25,24 @@ export async function generateMetadata({ params }: PageProps<"/episodes/[slug]">
     : who
       ? `${who} on ${site.name}: ${ep.title}. Live product demo and founder story.`
       : `${ep.title}, on ${site.name}.`;
+  const canonical = `/episodes/${slug}/`;
   return {
     title: ep.title,
     description,
-    openGraph: { title: ep.title, description, images: [thumb(ep.id)] },
+    alternates: { canonical },
+    openGraph: {
+      type: "video.episode",
+      url: `${site.url}${canonical}`,
+      title: ep.title,
+      description,
+      images: [{ url: thumb(ep.id), alt: ep.title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ep.title,
+      description,
+      images: [thumb(ep.id)],
+    },
   };
 }
 
@@ -41,36 +52,24 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
   if (!ep) notFound();
   const more = related(ep);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "VideoObject",
-    name: ep.title,
-    description: ep.notes ?? ep.title,
-    thumbnailUrl: thumb(ep.id),
-    embedUrl: `https://www.youtube.com/embed/${ep.id}`,
-    url: watchUrl(ep.id),
-    ...(ep.published && { uploadDate: ep.published }),
-    ...(ep.lengthSeconds && { duration: isoDuration(ep.lengthSeconds) }),
-    // Chapters as "key moments" in Google results
-    ...(ep.chapters.length > 0 && {
-      hasPart: ep.chapters.map((c, i) => ({
-        "@type": "Clip",
-        name: c.title,
-        startOffset: c.start,
-        ...((ep.chapters[i + 1]?.start ?? ep.lengthSeconds) && {
-          endOffset: ep.chapters[i + 1]?.start ?? ep.lengthSeconds,
-        }),
-        url: `${watchUrl(ep.id)}&t=${c.start}s`,
-      })),
-    }),
-  };
+  const jsonLd = episodeGraphJsonLd(ep);
   const published = ep.published
-    ? new Date(ep.published).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
+    ? new Date(`${ep.published}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : null;
+
+  const facts: Array<[string, string]> = [
+    ...(ep.guest ? [["Guest", ep.guest] as [string, string]] : []),
+    ...(ep.role ? [["Role", ep.role] as [string, string]] : []),
+    ...(ep.company ? [["Product", ep.company] as [string, string]] : []),
+    ["Topic", ep.category],
+    ["Format", ep.kind === "tutorial" ? "Product tutorial" : "Founder demo & interview"],
+    ...(ep.duration ? [["Duration", ep.duration] as [string, string]] : []),
+    ...(published ? [["Published", published] as [string, string]] : []),
+  ];
 
   return (
     <article className="pt-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
       <Link href="/episodes/" className="text-sm text-mute hover:text-ink">← All episodes</Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px]">
@@ -85,8 +84,8 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
               <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{ep.title}</h1>
             </div>
 
-            {ep.notes?.split("\n\n").map((para) => (
-              <p key={para} className="text-lg leading-relaxed text-mute">{para}</p>
+            {ep.notes?.split("\n\n").map((para, i) => (
+              <p key={i} className="text-lg leading-relaxed text-mute">{para}</p>
             ))}
           </EpisodePlayer>
 
@@ -94,26 +93,28 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
             <div data-reveal className="rounded-xl border border-line bg-panel p-6">
               <h2 className="mb-3 font-semibold">{ep.autoTakeaways ? "In this episode" : "Key takeaways"}</h2>
               <ul className="list-disc space-y-2 pl-5 text-mute">
-                {ep.takeaways.map((t) => <li key={t}>{t}</li>)}
+                {ep.takeaways.map((t, i) => <li key={i}>{t}</li>)}
               </ul>
             </div>
           ) : null}
         </div>
 
         <aside className="space-y-4">
-          {(ep.guest || ep.company) && (
-            <div className="rounded-xl border border-line bg-panel p-5">
-              <p className="text-xs uppercase tracking-widest text-mute">On this episode</p>
-              {ep.guest && <p className="mt-2 text-lg font-semibold">{ep.guest}</p>}
-              {(ep.role || ep.company) && (
-                <p className="text-mute">{[ep.role, ep.company].filter(Boolean).join(", ")}</p>
-              )}
-            </div>
-          )}
-          <a href={watchUrl(ep.id)} target="_blank" rel="noopener" className="btn btn-ghost w-full justify-center">
+          <div className="rounded-xl border border-line bg-panel p-5">
+            <h2 className="text-xs font-semibold uppercase tracking-widest text-mute">Episode quick facts</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 border-b border-line/60 pb-2 last:border-b-0 last:pb-0">
+                  <dt className="text-mute">{label}</dt>
+                  <dd className="text-right font-medium text-ink">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <a href={watchUrl(ep.id)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full justify-center">
             Watch on YouTube ↗
           </a>
-          <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener" className="btn btn-primary w-full justify-center">
+          <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full justify-center">
             Subscribe to the channel
           </a>
           <Newsletter compact />

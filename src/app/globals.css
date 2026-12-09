@@ -61,7 +61,12 @@ body {
   color: var(--color-ink);
   font-size: 0.95rem;
 }
-.input:focus { outline: none; border-color: var(--color-brand); }
+.input:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-color: var(--color-brand); }
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 0.35rem;
+}
 .label { display: block; font-size: 0.85rem; color: var(--color-mute); margin-bottom: 0.35rem; }
 
 /* ---------- Motion ----------
@@ -112,12 +117,12 @@ html, body { overflow-x: clip; } /* keeps the glow orbs from widening the page o
 /* Reveal on scroll */
 [data-reveal] {
   transition:
-    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
-    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms),
     translate 0.25s, border-color 0.25s, box-shadow 0.25s;
 }
-html.js [data-reveal]:not([data-in]) { opacity: 0; transform: translateY(26px); }
-html.js [data-reveal="scale"]:not([data-in]) { transform: scale(0.95); }
+html.js [data-reveal]:not([data-in]) { opacity: 0; transform: translateY(18px); }
+html.js [data-reveal="scale"]:not([data-in]) { transform: scale(0.97); }
 
 /* Header */
 header[data-scrolled] { background: #0b0b0df2; box-shadow: 0 10px 30px -18px #000; }
