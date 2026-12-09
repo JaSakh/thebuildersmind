@@ -27,28 +27,28 @@ export default function SponsorPage() {
 
       <div className="grid gap-5 md:grid-cols-3">
         {formats.map(([t, d]) => (
-          <div key={t} className="rounded-xl border border-line bg-panel p-6">
-            <p className="font-semibold">{t}</p>
-            <p className="mt-2 text-sm text-mute">{d}</p>
+          <div key={t} className="rounded-xl border border-line bg-white p-6">
+            <p className="font-semibold text-ink">{t}</p>
+            <p className="mt-2 text-sm leading-relaxed text-mute">{d}</p>
           </div>
         ))}
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.3fr]">
+      <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.35fr]">
         <div className="space-y-3">
-          <h2 className="text-2xl font-bold tracking-tight">Who watches</h2>
-          <ul className="space-y-2 text-mute">
+          <h2 className="text-2xl font-bold tracking-tight text-ink">Who watches</h2>
+          <ul className="space-y-2 text-sm leading-relaxed text-mute md:text-[15px]">
             <li>• Early-stage founders and indie hackers across Europe</li>
             <li>• Developers and no-code builders trying AI tools</li>
             <li>• Startup operators in marketing, sales and product</li>
           </ul>
-          <p className="pt-2 text-sm text-mute">Ask for our media kit for current numbers.</p>
+          <p className="pt-2 text-sm text-mute">Ask for our media kit for current audience numbers.</p>
         </div>
         <SubmitForm
           subject="Sponsorship enquiry"
           submitLabel="Request media kit"
           success="Thanks! We'll send the media kit within two working days."
-          className="space-y-4 rounded-2xl border border-line bg-panel p-6 md:p-8"
+          className="space-y-4 rounded-2xl border border-line bg-panel/60 p-6 md:p-8"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="label" htmlFor="s-name">Name</label><input id="s-name" name="name" required className="input" placeholder="Alex Lindqvist" /></div>

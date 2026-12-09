@@ -48,19 +48,19 @@ export default function SubmitForm({ subject, children, submitLabel, success, cl
   }
 
   if (state === "soon") {
-    return <p className="rounded-xl border border-brand/40 bg-brand-soft p-4 text-sm">{comingSoon}</p>;
+    return <p className="rounded-xl border border-brand/30 bg-brand-soft p-4 text-sm text-ink">{comingSoon}</p>;
   }
 
   if (state === "mailto") {
     return (
-      <p className="rounded-xl border border-brand/40 bg-brand-soft p-4 text-sm">
+      <p className="rounded-xl border border-brand/30 bg-brand-soft p-4 text-sm text-ink">
         Your email app should have opened. Press send there to finish.
       </p>
     );
   }
 
   if (state === "done") {
-    return <p className="rounded-xl border border-brand/40 bg-brand-soft p-5 text-sm">{success}</p>;
+    return <p className="rounded-xl border border-brand/30 bg-brand-soft p-5 text-sm text-ink">{success}</p>;
   }
 
   return (
@@ -70,7 +70,7 @@ export default function SubmitForm({ subject, children, submitLabel, success, cl
         {state === "sending" ? "Sending…" : submitLabel}
       </button>
       {state === "error" && (
-        <p className="text-sm text-red-400">
+        <p className="text-sm text-red-600">
           Something went wrong. Email us at {site.email} instead.
         </p>
       )}

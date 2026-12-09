@@ -44,45 +44,44 @@ export default function AboutPage() {
       </PageHead>
 
       <section className="grid gap-5 md:grid-cols-2">
-        <div data-reveal className="spotlight rounded-xl border border-line bg-panel p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand">Our mission</p>
-          <p className="mt-3 text-mute">
+        <div className="rounded-xl border border-line bg-panel/60 p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">Our mission</p>
+          <p className="mt-3 text-sm leading-relaxed text-mute md:text-[15px]">
             To spotlight innovative startups and let their creators share practical lessons, challenges
             and successes. We focus on the process of building businesses from the ground up, especially
             in tech and SaaS.
           </p>
         </div>
-        <div data-reveal className="spotlight rounded-xl border border-line bg-panel p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand">Our vision</p>
-          <p className="mt-3 text-mute">
+        <div className="rounded-xl border border-line bg-panel/60 p-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">Our vision</p>
+          <p className="mt-3 text-sm leading-relaxed text-mute md:text-[15px]">
             To be a key resource for aspiring entrepreneurs, founders and innovators: real-world insights
             and a community dedicated to building, learning and overcoming obstacles.
           </p>
         </div>
       </section>
 
-      <section className="mt-16 grid gap-10 md:grid-cols-[1.3fr_1fr]">
+      <section className="mt-14 grid gap-10 md:grid-cols-[1.3fr_1fr]">
         <div className="space-y-4">
-          <h2 data-reveal className="text-2xl font-bold tracking-tight">What to expect</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-ink">What to expect</h2>
           <ul className="space-y-3">
             {expect.map((t) => (
-              <li key={t} data-reveal className="flex gap-3 text-mute">
-                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
+              <li key={t} className="flex gap-3 text-sm leading-relaxed text-mute md:text-[15px]">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />
                 {t}
               </li>
             ))}
           </ul>
         </div>
         <div className="space-y-4">
-          <h2 data-reveal className="text-2xl font-bold tracking-tight">Meet the team</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-ink">Meet the team</h2>
           {site.team.map((m) => (
             <a
               key={m.name}
               href={m.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              data-reveal
-              className="spotlight group flex items-center gap-4 overflow-hidden rounded-xl border border-line bg-panel p-4 hover:-translate-y-1"
+              className="group flex items-center gap-4 rounded-xl border border-line bg-white p-4 transition hover:border-[#cfcec9] hover:bg-panel/40"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -90,28 +89,28 @@ export default function AboutPage() {
                 alt={m.name}
                 width={56}
                 height={56}
-                className="h-14 w-14 shrink-0 rounded-full object-cover object-top ring-2 ring-brand/40 transition duration-300 ease-out group-hover:scale-110 group-hover:ring-brand"
+                className="h-14 w-14 shrink-0 rounded-full border border-line object-cover object-top"
               />
               <span className="flex-1">
-                <span className="block font-semibold">{m.name}</span>
+                <span className="block font-semibold text-ink">{m.name}</span>
                 <span className="block text-sm text-mute">{m.role}</span>
               </span>
-              <span className="text-sm text-mute transition-colors group-hover:text-ink">LinkedIn ↗</span>
+              <span className="text-sm font-medium text-mute transition-colors group-hover:text-brand">LinkedIn ↗</span>
             </a>
           ))}
         </div>
       </section>
 
-      <section className="mt-16 max-w-3xl space-y-4">
-        <h2 data-reveal className="text-2xl font-bold tracking-tight">Frequently asked questions</h2>
-        <div data-reveal className="divide-y divide-line rounded-xl border border-line bg-panel">
+      <section className="mt-14 max-w-3xl space-y-4">
+        <h2 className="text-2xl font-bold tracking-tight text-ink">Frequently asked questions</h2>
+        <div className="divide-y divide-line rounded-xl border border-line bg-white">
           {faq.map(([q, a]) => (
             <details key={q} className="group p-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
                 {q}
-                <span className="text-xl leading-none text-brand transition duration-300 group-open:rotate-45">+</span>
+                <span className="text-xl leading-none text-brand transition duration-200 group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 text-mute">{a}</p>
+              <p className="mt-3 text-sm leading-relaxed text-mute md:text-[15px]">{a}</p>
             </details>
           ))}
         </div>

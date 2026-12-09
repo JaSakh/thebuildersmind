@@ -24,23 +24,23 @@ export default function ApplyPage() {
         product live. We edit it and publish the full episode, a tutorial cut and short clips.
       </PageHead>
 
-      <div className="grid gap-10 lg:grid-cols-[1fr_1.3fr]">
-        <div className="space-y-6">
-          <div className="rounded-xl border border-line bg-panel p-6">
-            <h2 className="mb-4 font-semibold">Who it&apos;s for</h2>
-            <ul className="space-y-3 text-sm text-mute">
+      <div className="grid gap-10 lg:grid-cols-[1fr_1.35fr]">
+        <div className="space-y-5">
+          <div className="rounded-xl border border-line bg-panel/60 p-6">
+            <h2 className="mb-4 font-semibold text-ink">Who it&apos;s for</h2>
+            <ul className="space-y-3 text-sm leading-relaxed text-mute">
               {fit.map((f) => (
-                <li key={f} className="flex gap-2"><span className="text-brand">✓</span>{f}</li>
+                <li key={f} className="flex gap-2.5"><span className="font-bold text-brand">✓</span>{f}</li>
               ))}
             </ul>
           </div>
-          <div className="rounded-xl border border-line bg-panel p-6">
-            <h2 className="mb-4 font-semibold">What you get</h2>
-            <ul className="space-y-3 text-sm text-mute">
+          <div className="rounded-xl border border-line bg-panel/60 p-6">
+            <h2 className="mb-4 font-semibold text-ink">What you get</h2>
+            <ul className="space-y-3 text-sm leading-relaxed text-mute">
               <li>🎬 Full episode on YouTube & podcast platforms</li>
               <li>⚡ A short tutorial cut people can follow step by step</li>
               <li>📱 Clips for TikTok, Instagram, YouTube Shorts and LinkedIn</li>
-              <li>🔗 A permanent page in our founder directory with a link to your product</li>
+              <li>🔗 A permanent page in our founder directory</li>
             </ul>
           </div>
         </div>
@@ -49,7 +49,7 @@ export default function ApplyPage() {
           subject="Founder application"
           submitLabel="Send application"
           success="Thanks! We read every application and reply within a week."
-          className="space-y-4 rounded-2xl border border-line bg-panel p-6 md:p-8"
+          className="space-y-4 rounded-2xl border border-line bg-panel/60 p-6 md:p-8"
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="label" htmlFor="name">Your name</label><input id="name" name="name" required className="input" placeholder="Alex Lindqvist" /></div>
