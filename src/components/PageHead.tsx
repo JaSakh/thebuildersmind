@@ -2,14 +2,13 @@ import { ReactNode } from "react";
 
 export default function PageHead({ eyebrow, title, children }: { eyebrow: string; title: string; children?: ReactNode }) {
   return (
-    <div className="relative mb-10 space-y-3 pt-14">
-      <div className="orb orb-a" />
-      <p className="rise text-xs font-semibold uppercase tracking-widest text-brand">{eyebrow}</p>
-      <h1 className="rise max-w-3xl text-4xl font-bold tracking-tight md:text-5xl" style={{ "--d": "80ms" } as React.CSSProperties}>
+    <div className="mb-10 space-y-3 border-b border-line pb-8 pt-10 md:pt-12">
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand">{eyebrow}</p>
+      <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-ink md:text-5xl md:leading-[1.08]">
         {title}
       </h1>
       {children && (
-        <div className="rise max-w-2xl text-lg text-mute" style={{ "--d": "160ms" } as React.CSSProperties}>
+        <div className="max-w-2xl text-base leading-relaxed text-mute md:text-lg">
           {children}
         </div>
       )}

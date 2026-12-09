@@ -12,8 +12,8 @@ const formatTime = (sec: number) => {
 };
 const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
-// The YouTube embed, the episode intro (children), then a clickable chapter list. Clicking a chapter restarts the
-// embed at that time; the links also work without JavaScript (they open YouTube).
+// The YouTube embed (loaded on click or chapter jump), the episode intro (children),
+// then a clickable chapter list. Chapter links also work without JavaScript (they open YouTube).
 export default function EpisodePlayer({
   id,
   title,
@@ -23,7 +23,7 @@ export default function EpisodePlayer({
   id: string;
   title: string;
   chapters: Chapter[];
-  children?: ReactNode; // rendered between the video and the chapter list
+  children?: ReactNode;
 }) {
   const [playing, setPlaying] = useState(false);
   const [start, setStart] = useState<number | null>(null);
@@ -35,7 +35,10 @@ export default function EpisodePlayer({
 
   return (
     <>
-      <div ref={playerRef} className="relative aspect-video scroll-mt-24 overflow-hidden rounded-2xl border border-line bg-black">
+      <div
+        ref={playerRef}
+        className="relative aspect-video scroll-mt-32 overflow-hidden rounded-2xl border border-line bg-[#181716] shadow-sm"
+      >
         {playing ? (
           <iframe
             key={src}
@@ -59,10 +62,10 @@ export default function EpisodePlayer({
               width={480}
               height={360}
               fetchPriority="high"
-              className="h-full w-full object-cover opacity-90 transition duration-500 group-hover:scale-[1.03] group-hover:opacity-100"
+              className="h-full w-full object-cover opacity-95 transition duration-500 group-hover:scale-[1.02] group-hover:opacity-100"
             />
-            <span className="absolute inset-0 grid place-items-center bg-black/30 transition group-hover:bg-black/15">
-              <span className="pulse-ring grid h-16 w-16 place-items-center rounded-full bg-brand text-2xl text-white shadow-lg transition duration-300 group-hover:scale-110">
+            <span className="absolute inset-0 grid place-items-center bg-black/25 transition group-hover:bg-black/15">
+              <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-2xl text-brand shadow-lg transition duration-200 group-hover:scale-105">
                 ▶
               </span>
             </span>
@@ -73,9 +76,9 @@ export default function EpisodePlayer({
       {children}
 
       {chapters.length > 0 && (
-        <div data-reveal className="rounded-xl border border-line bg-panel p-6">
-          <h2 className="mb-3 font-semibold">Chapters</h2>
-          <ol className="space-y-0.5">
+        <div className="rounded-xl border border-line bg-panel/60 p-6">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-ink">Chapters</h2>
+          <ol className="divide-y divide-line/70">
             {chapters.map((c) => (
               <li key={c.start}>
                 <a
@@ -86,11 +89,11 @@ export default function EpisodePlayer({
                     setStart(c.start);
                     playerRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
-                  className={`-mx-2 flex gap-4 rounded-md px-2 py-1.5 transition hover:bg-white/5 ${
-                    start === c.start ? "text-ink" : "text-mute hover:text-ink"
+                  className={`-mx-2 flex items-baseline gap-4 rounded-md px-2 py-2.5 text-sm transition hover:bg-white ${
+                    start === c.start ? "bg-white font-medium text-ink" : "text-mute hover:text-ink"
                   }`}
                 >
-                  <span className="w-14 shrink-0 font-mono text-sm text-brand">{formatTime(c.start)}</span>
+                  <span className="w-14 shrink-0 font-mono text-xs font-medium text-brand">{formatTime(c.start)}</span>
                   <span>{c.title}</span>
                 </a>
               </li>

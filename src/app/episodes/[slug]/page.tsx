@@ -50,7 +50,7 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
   const { slug } = await params;
   const ep = getEpisode(slug);
   if (!ep) notFound();
-  const more = related(ep);
+  const more = related(ep, 4);
 
   const jsonLd = episodeGraphJsonLd(ep);
   const published = ep.published
@@ -68,31 +68,35 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
   ];
 
   return (
-    <article className="pt-10">
+    <article className="pt-8 md:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <Link href="/episodes/" className="text-sm text-mute hover:text-ink">← All episodes</Link>
+      <Link href="/episodes/" className="inline-flex items-center gap-1.5 text-sm font-medium text-mute transition-colors hover:text-ink">
+        ← All episodes
+      </Link>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <EpisodePlayer id={ep.id} title={ep.title} chapters={ep.chapters}>
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-widest text-brand">
+            <div className="space-y-2.5 border-b border-line pb-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
                 {[ep.category, ep.kind === "tutorial" ? "Tutorial" : "Founder episode", ep.duration, published]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
-              <h1 className="text-3xl font-bold tracking-tight md:text-4xl">{ep.title}</h1>
+              <h1 className="text-2xl font-bold tracking-tight text-ink md:text-4xl md:leading-[1.12]">{ep.title}</h1>
             </div>
 
             {ep.notes?.split("\n\n").map((para, i) => (
-              <p key={i} className="text-lg leading-relaxed text-mute">{para}</p>
+              <p key={i} className="text-base leading-relaxed text-mute md:text-[17px]">{para}</p>
             ))}
           </EpisodePlayer>
 
           {ep.takeaways?.length ? (
-            <div data-reveal className="rounded-xl border border-line bg-panel p-6">
-              <h2 className="mb-3 font-semibold">{ep.autoTakeaways ? "In this episode" : "Key takeaways"}</h2>
-              <ul className="list-disc space-y-2 pl-5 text-mute">
+            <div className="rounded-xl border border-line bg-panel/60 p-6">
+              <h2 className="mb-3 text-sm font-semibold uppercase tracking-[0.08em] text-ink">
+                {ep.autoTakeaways ? "In this episode" : "Key takeaways"}
+              </h2>
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-mute md:text-[15px]">
                 {ep.takeaways.map((t, i) => <li key={i}>{t}</li>)}
               </ul>
             </div>
@@ -100,21 +104,21 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
         </div>
 
         <aside className="space-y-4">
-          <div className="rounded-xl border border-line bg-panel p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-widest text-mute">Episode quick facts</h2>
+          <div className="rounded-xl border border-line bg-panel/60 p-5">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-mute">Episode quick facts</h2>
             <dl className="mt-3 space-y-2 text-sm">
               {facts.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 border-b border-line/60 pb-2 last:border-b-0 last:pb-0">
+                <div key={label} className="flex justify-between gap-4 border-b border-line/80 pb-2 last:border-b-0 last:pb-0">
                   <dt className="text-mute">{label}</dt>
                   <dd className="text-right font-medium text-ink">{value}</dd>
                 </div>
               ))}
             </dl>
           </div>
-          <a href={watchUrl(ep.id)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full justify-center">
+          <a href={watchUrl(ep.id)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full">
             Watch on YouTube ↗
           </a>
-          <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full justify-center">
+          <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="btn btn-primary w-full">
             Subscribe to the channel
           </a>
           <Newsletter compact />
@@ -122,9 +126,12 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
       </div>
 
       {more.length > 0 && (
-        <section className="mt-16 space-y-6">
-          <h2 className="text-2xl font-bold tracking-tight">More like this</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="mt-16 space-y-6 border-t border-line pt-10">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-xl font-bold tracking-tight text-ink">More like this</h2>
+            <Link href="/episodes/" className="text-sm font-medium text-mute hover:text-ink">All episodes →</Link>
+          </div>
+          <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {more.map((e) => <EpisodeCard key={e.id} ep={e} />)}
           </div>
         </section>

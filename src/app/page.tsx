@@ -1,217 +1,244 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
-import EpisodeCard from "@/components/EpisodeCard";
-import FounderMarquee from "@/components/FounderMarquee";
+import HomeEpisodeShelf from "@/components/HomeEpisodeShelf";
 import Newsletter from "@/components/Newsletter";
-import SubmitForm from "@/components/SubmitForm";
-import { categories, companies, episodes, founders, slugOf, thumb } from "@/lib/episodes";
+import { categories, companies, episodes, slugOf, thumb } from "@/lib/episodes";
 import { site } from "@/lib/site";
 
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
+const WAVEFORM = [6, 12, 9, 18, 14, 8, 16, 22, 13, 9, 19, 15, 7, 14, 20, 11, 8, 15, 10, 6, 12, 17, 9, 7];
 
 export default function Home() {
   const latest = episodes[0];
-  const recent = episodes.filter((e) => e.kind === "episode").slice(1, 7);
-  const featured = episodes.filter((e) => e.featured);
   const founderEpisodes = episodes.filter((e) => e.kind === "episode").length;
+  const startupCount = companies().length;
+  const hostPhoto = site.team[0]?.photo ?? "/team/jahid-sakhi.jpg";
 
   return (
-    <>
-      {/* Hero */}
-      <section className="relative -mx-5 px-5 pb-16 pt-16 md:pt-24">
-        <div className="grid-bg grid-pan pointer-events-none absolute inset-0 -z-10" />
-        <div className="orb orb-a" />
-        <div className="orb orb-b" />
-        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-          <div className="space-y-6">
-            <p className="rise inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-xs text-mute">
-              <span className="ping h-1.5 w-1.5 rounded-full bg-brand" /> {site.cadence}
-            </p>
-            <h1 className="text-5xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              <span className="hero-line">
-                <span style={delay(80)}>Europe&apos;s founders.</span>
+    <div className="space-y-10 pb-6 pt-7 md:pt-9">
+      {/* Contained Show Showcase Banner (Lenny's Podcast inspired) */}
+      <section
+        aria-label="Latest episode showcase"
+        className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E1D1B] via-[#262523] to-[#312F2C] p-5 text-white shadow-sm sm:p-6 md:p-9 lg:p-10"
+      >
+        <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
+          <div className="min-w-0 space-y-5">
+            <div className="flex items-center gap-3">
+              <span className="font-editorial grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-lg font-bold text-ink">
+                b.
               </span>
-              <span className="hero-line">
-                <span style={delay(200)}>
-                  <span className="text-gradient">Live product demos.</span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b9b5ae]">
+                Showcase · Hosted by {site.host}
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <h1 className="text-2xl font-bold leading-[1.14] tracking-tight text-white sm:text-3xl md:text-4xl">
+                {site.name}: European Founders | Live Demos
+              </h1>
+              <p className="max-w-xl text-sm leading-relaxed text-[#d2cec7] md:text-[15px]">
+                Every episode, a European founder shares their screen and demos their real product live — early prototypes, pivots, and scaling.
+              </p>
+            </div>
+
+            {/* Inline Latest Episode Play Bar */}
+            <Link
+              href={`/episodes/${slugOf(latest)}/`}
+              className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-3 transition hover:border-white/25 hover:bg-white/[0.1] sm:gap-3.5 sm:px-4"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-sm text-brand shadow-sm transition group-hover:scale-105">
+                ▶
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#c8c4bc]">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+                  </svg>
+                  <span>Latest{latest.duration ? ` · ${latest.duration}` : ""}</span>
+                </span>
+                <span className="mt-0.5 block truncate text-xs font-semibold uppercase tracking-[0.04em] text-white sm:text-[13px]">
+                  {latest.title}
                 </span>
               </span>
-            </h1>
-            <p className="rise max-w-xl text-lg text-mute" style={delay(380)}>{site.description}</p>
-            <div className="rise flex flex-wrap gap-3" style={delay(500)}>
-              <Link href="/episodes/" className="btn btn-primary">Watch episodes</Link>
-              <Link href="/apply/" className="btn btn-ghost">Demo your product →</Link>
-            </div>
-            {site.newsletterEnabled ? (
-              <div className="rise max-w-md space-y-2 pt-1" style={delay(620)}>
-                <SubmitForm
-                  subject="Newsletter signup"
-                  submitLabel="Subscribe"
-                  success="You're in. Watch your inbox for the next episode."
-                  className="flex gap-2"
-                >
-                  <input
-                    className="input min-w-0"
-                    type="email"
-                    name="email"
-                    required
-                    placeholder="you@startup.com"
-                    aria-label="Email address"
+              <span aria-hidden="true" className="hidden shrink-0 items-center gap-[3px] sm:flex">
+                {WAVEFORM.map((h, i) => (
+                  <span
+                    key={i}
+                    style={{ height: `${h}px` }}
+                    className={`w-[2px] rounded-full ${i < 9 ? "bg-brand" : "bg-white/30"}`}
                   />
-                </SubmitForm>
-                <p className="text-sm text-mute">One email per episode: the product, the demo, the founder&apos;s key lesson.</p>
-              </div>
-            ) : (
-              <p className="rise text-sm text-mute" style={delay(620)}>
-                Newsletter launching soon · Subscribe on{" "}
-                <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-brand underline-offset-4 hover:text-brand">
-                  YouTube
-                </a>{" "}
-                or{" "}
-                <a href={site.links.spotify} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-brand underline-offset-4 hover:text-brand">
-                  Spotify
-                </a>{" "}
-                for new episodes.
-              </p>
-            )}
+                ))}
+              </span>
+            </Link>
           </div>
 
-          <div className="rise" style={delay(300)}>
-            <div className="float">
-              <Link
-                href={`/episodes/${slugOf(latest)}/`}
-                data-tilt
-                className="spotlight group block overflow-hidden rounded-2xl border border-line bg-panel shadow-2xl shadow-brand/10"
-              >
-                <div className="relative aspect-video overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={thumb(latest.id)}
-                    alt={`${latest.title}${latest.guest ? ` with ${latest.guest}` : ""}`}
-                    width={480}
-                    height={360}
-                    fetchPriority="high"
-                    className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 grid place-items-center bg-black/30 transition group-hover:bg-black/10">
-                    <span className="pulse-ring grid h-16 w-16 place-items-center rounded-full bg-brand text-2xl shadow-lg transition duration-300 group-hover:scale-110">
-                      ▶
-                    </span>
-                  </div>
-                </div>
-                <div className="space-y-1 p-5">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-brand">Latest episode</p>
-                  <p className="text-lg font-semibold leading-snug">{latest.title}</p>
-                  {latest.guest && <p className="text-sm text-mute">with {latest.guest}</p>}
-                </div>
-              </Link>
-            </div>
-          </div>
-        </div>
-
-        <dl data-reveal className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4">
-          {[
-            [founderEpisodes, "founder episodes"],
-            [companies().length, "products demoed"],
-            [categories.length, "topics covered"],
-            ["🇪🇺", "European founders only"],
-          ].map(([n, l]) => (
-            <div key={l} className="bg-bg p-5 transition-colors hover:bg-panel">
-              <dt className="text-2xl font-bold" data-count={typeof n === "number" ? n : undefined}>{n}</dt>
-              <dd className="text-sm text-mute">{l}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* Founders */}
-      <section className="space-y-6 py-10">
-        <div data-reveal className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight">{founders().length} founders and counting</h2>
-          <Link href="/founders/" className="shrink-0 pl-3 text-sm text-mute transition-colors hover:text-ink">All founders →</Link>
-        </div>
-        <div data-reveal>
-          <FounderMarquee />
-        </div>
-      </section>
-
-      {/* Most watched */}
-      <section className="space-y-6 py-10">
-        <div data-reveal className="flex items-end justify-between">
-          <h2 className="text-2xl font-bold tracking-tight">Most watched</h2>
-          <Link href="/episodes/" className="shrink-0 pl-3 text-sm text-mute transition-colors hover:text-ink">All episodes →</Link>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.slice(0, 3).map((e) => <EpisodeCard key={e.id} ep={e} />)}
-        </div>
-      </section>
-
-      {/* Recent */}
-      <section className="space-y-6 py-10">
-        <h2 data-reveal className="text-2xl font-bold tracking-tight">Recent founder episodes</h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {recent.map((e) => <EpisodeCard key={e.id} ep={e} />)}
-        </div>
-      </section>
-
-      {/* For founders */}
-      <section data-reveal="scale" className="glow-border my-10 grid gap-8 rounded-2xl border border-line bg-gradient-to-br from-brand/15 via-panel to-panel p-8 md:grid-cols-[1fr_1.4fr] md:p-12">
-        <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-brand">For founders</p>
-          <h2 className="text-3xl font-bold tracking-tight">Building in Europe? Show it live.</h2>
-          <p className="text-mute">
-            No pitch decks. You share your screen, demo the real product, and tell the story behind it.
-            We handle the recording, editing, clips and distribution.
-          </p>
-          <Link href="/apply/" className="btn btn-primary">Apply to demo</Link>
-        </div>
-        <ol className="grid gap-4 sm:grid-cols-3">
-          {[
-            ["01", "Apply", "Tell us what you're building. Takes 3 minutes."],
-            ["02", "Record", "A relaxed 45–60 min remote session: story, then live demo."],
-            ["03", "Launch", "Full episode, a tutorial cut and short clips across YouTube, LinkedIn, TikTok & Instagram."],
-          ].map(([n, t, d]) => (
-            <li key={n} data-reveal className="rounded-xl border border-line bg-bg/60 p-5">
-              <p className="font-mono text-sm text-brand">{n}</p>
-              <p className="mt-2 font-semibold">{t}</p>
-              <p className="mt-1 text-sm text-mute">{d}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* Listen */}
-      <section className="space-y-6 py-10">
-        <h2 data-reveal className="text-2xl font-bold tracking-tight">Listen on your favorite platform</h2>
-        <div className="grid gap-5 sm:grid-cols-2">
-          {[
-            { name: "YouTube", note: "Full episodes with the live demos", href: site.links.youtube, icon: "▶", color: "bg-brand" },
-            { name: "Spotify", note: "Every conversation, audio only", href: site.links.spotify, icon: "♫", color: "bg-[#1db954]" },
-          ].map((p) => (
-            <a
-              key={p.name}
-              href={p.href}
-              target="_blank"
-              rel="noopener"
-              data-reveal
-              className="spotlight group flex items-center gap-4 overflow-hidden rounded-xl border border-line bg-panel p-5 hover:-translate-y-1"
+          {/* Crisp white-framed 16:9 latest demo still */}
+          <div className="min-w-0">
+            <Link
+              href={`/episodes/${slugOf(latest)}/`}
+              className="group block overflow-hidden rounded-xl bg-white p-1.5 shadow-lg transition hover:-translate-y-0.5"
             >
-              <span className={`grid h-12 w-12 place-items-center rounded-full text-lg text-white transition duration-300 ease-out group-hover:scale-110 ${p.color}`}>
-                {p.icon}
-              </span>
-              <span className="flex-1">
-                <span className="block font-semibold">{p.name}</span>
-                <span className="block text-sm text-mute">{p.note}</span>
-              </span>
-              <span className="text-mute transition-transform duration-300 group-hover:translate-x-1">↗</span>
-            </a>
-          ))}
+              <div className="relative aspect-video overflow-hidden rounded-lg bg-[#141413]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={thumb(latest.id)}
+                  alt={`${latest.title}${latest.guest ? ` with ${latest.guest}` : ""}`}
+                  width={480}
+                  height={360}
+                  fetchPriority="high"
+                  className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
+                />
+                <span className="absolute left-2.5 top-2.5 rounded bg-brand px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-xs">
+                  Live demo
+                </span>
+                <span className="absolute inset-0 grid place-items-center bg-black/20 transition group-hover:bg-black/10">
+                  <span className="grid h-13 w-13 place-items-center rounded-full bg-white/95 text-lg text-ink shadow-md transition group-hover:scale-105">
+                    ▶
+                  </span>
+                </span>
+              </div>
+              {latest.guest && (
+                <div className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-mute">
+                  <span className="truncate font-medium text-ink">
+                    {latest.guest}{latest.company ? ` · ${latest.company}` : ""}
+                  </span>
+                  <span className="shrink-0 font-mono text-[11px] text-mute">Watch demo →</span>
+                </div>
+              )}
+            </Link>
+          </div>
         </div>
       </section>
 
-      <div data-reveal className="py-10">
-        <Newsletter />
-      </div>
-    </>
+      {/* Platform Distribution Bar */}
+      <section aria-label="Listen and follow platforms" className="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          href={site.links.youtube}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:bg-panel-hover"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#E04F33" aria-hidden="true">
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z" />
+          </svg>
+          YouTube
+        </a>
+        <a
+          href={site.links.spotify}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:bg-panel-hover"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#1DB954" aria-hidden="true">
+            <path d="M12 1.5A10.5 10.5 0 1 0 22.5 12 10.5 10.5 0 0 0 12 1.5zm4.8 15.1a.8.8 0 0 1-1.1.3c-3-1.8-6.7-2.2-11.1-1.2a.8.8 0 1 1-.3-1.5c4.8-1.1 9-.6 12.2 1.4.4.2.5.7.3 1zm1.3-2.9a1 1 0 0 1-1.4.3c-3.4-2.1-8.5-2.7-12.5-1.5a1 1 0 0 1-.6-1.9c4.6-1.4 10.3-.7 14.2 1.7.5.3.6.9.3 1.4zm.1-3c-4-2.4-10.7-2.6-14.6-1.4a1.2 1.2 0 1 1-.7-2.3c4.5-1.4 11.9-1.1 16.5 1.7a1.2 1.2 0 0 1-1.2 2z" />
+          </svg>
+          Spotify
+        </a>
+        <a
+          href={site.links.linkedin}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:bg-panel-hover"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="#0A66C2" aria-hidden="true">
+            <path d="M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.3V9h3.4v1.6h.1c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.3 2.4 4.3 5.5v6.3zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.5V9h3.6v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.5C0 23.2.8 24 1.8 24h20.4c1 0 1.8-.8 1.8-1.8V1.7C24 .8 23.2 0 22.2 0z" />
+          </svg>
+          LinkedIn
+        </a>
+        <a
+          href={site.links.tiktok}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:bg-panel-hover"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M19.6 6.7a4.8 4.8 0 0 1-3.8-4.7h-3.4v13.6a2.9 2.9 0 1 1-2-2.8V9.3a6.3 6.3 0 1 0 5.4 6.2V8.8a8.2 8.2 0 0 0 4.8 1.5V6.9c-.3 0-.7-.1-1-.2z" />
+          </svg>
+          TikTok
+        </a>
+        <Link
+          href="/founders/"
+          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-ink transition hover:bg-panel-hover"
+        >
+          <span className="font-mono text-xs font-semibold text-brand">{startupCount}</span>
+          All Founders
+        </Link>
+      </section>
+
+      {/* Interactive Episode Grid (Latest / Most watched / Tutorials + Search) */}
+      <HomeEpisodeShelf />
+
+      {/* Trust & Host + Apply Band */}
+      <section className="grid gap-8 border-t border-line pt-12 lg:grid-cols-[1fr_1.35fr] lg:items-start">
+        <div className="space-y-5">
+          <div className="flex items-center gap-3.5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH}${hostPhoto}`}
+              alt={site.host}
+              width={56}
+              height={56}
+              className="h-14 w-14 rounded-full border border-line object-cover object-top"
+            />
+            <div>
+              <p className="font-semibold text-ink">{site.host}</p>
+              <p className="text-sm text-mute">Host · {site.name}</p>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <h2 className="font-editorial text-2xl font-bold tracking-tight text-ink md:text-3xl">
+              Show, don&apos;t pitch.
+            </h2>
+            <p className="text-sm leading-relaxed text-mute md:text-[15px]">
+              Most startup podcasts talk in abstractions. On {site.name}, European founders share their screens, walk through real products, and unpack what actually worked — from first prototype to paying customers.
+            </p>
+          </div>
+
+          <dl className="grid grid-cols-3 gap-4 border-t border-line pt-5">
+            <div>
+              <dt className="text-xl font-bold text-ink">{founderEpisodes}</dt>
+              <dd className="text-xs text-mute">Founder demos</dd>
+            </div>
+            <div>
+              <dt className="text-xl font-bold text-ink">{startupCount}</dt>
+              <dd className="text-xs text-mute">European startups</dd>
+            </div>
+            <div>
+              <dt className="text-xl font-bold text-ink">{categories.length}</dt>
+              <dd className="text-xs text-mute">Tech topics</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="rounded-2xl border border-line bg-panel/60 p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">For founders</p>
+              <h2 className="text-2xl font-bold tracking-tight text-ink">Building in Europe? Demo it live.</h2>
+            </div>
+            <Link href="/apply/" className="btn btn-primary">
+              Apply to demo →
+            </Link>
+          </div>
+          <p className="mt-3 text-sm leading-relaxed text-mute">
+            Free to appear — no pitch decks, just a relaxed conversation and live screen share. We handle editing, tutorial cuts, and short clips across YouTube, LinkedIn, TikTok & Instagram.
+          </p>
+          <ol className="mt-6 grid gap-3 sm:grid-cols-3">
+            {[
+              ["01", "Apply", "Tell us what you're building and what you'll show live. Takes 3 minutes."],
+              ["02", "Record", "A 45–60 min remote session: founder story first, then live product demo."],
+              ["03", "Publish", "Full episode, tutorial cut, short clips, and a permanent founder profile."],
+            ].map(([n, t, d]) => (
+              <li key={n} className="rounded-xl border border-line bg-white p-4">
+                <p className="font-mono text-xs font-semibold text-brand">{n}</p>
+                <p className="mt-1.5 font-semibold text-ink">{t}</p>
+                <p className="mt-1 text-xs leading-relaxed text-mute">{d}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <Newsletter />
+    </div>
   );
 }

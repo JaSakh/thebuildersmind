@@ -13,50 +13,83 @@ export function GET() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "64px 72px",
-          background: "linear-gradient(135deg, #0b0b0d 0%, #141418 65%, #2a1010 100%)",
-          color: "#f2f2f3",
+          padding: "56px 64px",
+          background: "#ffffff",
+          color: "#1c1b1a",
           fontFamily: "system-ui, sans-serif",
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottom: "2px solid #e5e5e3",
+            paddingBottom: 24,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div
+              style={{
+                width: 48,
+                height: 48,
+                borderRadius: 9999,
+                background: "#1c1b1a",
+                color: "#ffffff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 28,
+                fontWeight: 800,
+                fontFamily: "Georgia, serif",
+              }}
+            >
+              b.
+            </div>
+            <div
+              style={{
+                fontSize: 32,
+                fontWeight: 700,
+                letterSpacing: "-0.02em",
+                fontFamily: "Georgia, serif",
+              }}
+            >
+              {site.name}
+            </div>
+          </div>
           <div
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: 9999,
-              background: "#ffffff",
-              color: "#e5322d",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 34,
-              fontWeight: 900,
+              background: "#e04f33",
+              color: "#ffffff",
+              padding: "10px 20px",
+              borderRadius: 10,
+              fontSize: 18,
+              fontWeight: 600,
             }}
           >
-            b.
-          </div>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em" }}>
-            {site.name}
+            Live Product Demos
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div
-            style={{
-              fontSize: 66,
-              fontWeight: 800,
-              lineHeight: 1.06,
-              letterSpacing: "-0.03em",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <span>Europe&apos;s founders.</span>
-            <span style={{ color: "#ff6a3d" }}>Live product demos.</span>
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 18,
+            background: "#242321",
+            color: "#ffffff",
+            borderRadius: 24,
+            padding: "44px 48px",
+          }}
+        >
+          <div style={{ fontSize: 18, color: "#b9b5ae", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+            {`Podcast & Video Show · Hosted by ${site.host}`}
           </div>
-          <div style={{ fontSize: 26, color: "#9a9aa3", maxWidth: 940, lineHeight: 1.35 }}>
-            Real stories, screen-shared demos, prototypes, pivots, and scaling lessons from European tech founders.
+          <div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.03em" }}>
+            Europe&apos;s founders. Live product demos.
+          </div>
+          <div style={{ fontSize: 24, color: "#d2cec7", lineHeight: 1.35 }}>
+            No pitch decks — founders share their screens, demo real products, and share honest lessons on building and scaling.
           </div>
         </div>
 
@@ -65,14 +98,12 @@ export function GET() {
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
-            borderTop: "1px solid #26262d",
-            paddingTop: 24,
             fontSize: 22,
-            color: "#9a9aa3",
+            color: "#666460",
           }}
         >
-          <span>Hosted by {site.host}</span>
-          <span style={{ color: "#f2f2f3", fontWeight: 600 }}>thebuildersmind.show</span>
+          <span>YouTube · Spotify · LinkedIn · TikTok</span>
+          <span style={{ color: "#1c1b1a", fontWeight: 700 }}>thebuildersmind.show</span>
         </div>
       </div>
     ),

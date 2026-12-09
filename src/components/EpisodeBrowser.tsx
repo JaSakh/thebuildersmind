@@ -6,7 +6,7 @@ import EpisodeCard from "./EpisodeCard";
 
 // Everything a visitor might search for, including tools named in summaries and chapters.
 const searchText = (e: FullEpisode) =>
-  [e.title, e.guest, e.company, e.role, e.notes, ...(e.takeaways ?? []), ...e.chapters.map((c) => c.title)]
+  [e.title, e.guest, e.company, e.role, e.category, e.notes, ...(e.takeaways ?? []), ...e.chapters.map((c) => c.title)]
     .join(" ")
     .toLowerCase();
 
@@ -25,59 +25,105 @@ export default function EpisodeBrowser() {
     );
   }, [q, cat, kind]);
 
-  const chip = (active: boolean) =>
-    `shrink-0 rounded-full border px-3 py-1.5 text-sm transition ${
-      active ? "border-brand bg-brand-soft text-ink" : "border-line text-mute hover:text-ink"
-    }`;
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-3 md:flex-row">
-        <input
-          className="input md:max-w-sm"
-          placeholder="Search founders, companies, tools, topics…"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          aria-label="Search episodes"
-        />
-        <div className="flex gap-2" role="group" aria-label="Filter by format">
-          {(["all", "episode", "tutorial"] as const).map((k) => (
-            <button
-              key={k}
-              type="button"
-              aria-pressed={kind === k}
-              className={chip(kind === k)}
-              onClick={() => setKind(k)}
-            >
-              {k === "all" ? "All formats" : k === "episode" ? "Founder episodes" : "Tutorials"}
-            </button>
-          ))}
+    <div id="search" className="scroll-mt-32 space-y-6">
+      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div
+          className="inline-flex w-fit items-center rounded-full border border-line bg-panel p-1"
+          role="group"
+          aria-label="Filter by format"
+        >
+          {(["all", "episode", "tutorial"] as const).map((k) => {
+            const active = kind === k;
+            return (
+              <button
+                key={k}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setKind(k)}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                  active ? "bg-white text-ink shadow-xs" : "text-mute hover:text-ink"
+                }`}
+              >
+                {k === "all" ? "All formats" : k === "episode" ? "Founder episodes" : "Tutorials"}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full md:max-w-sm">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mute"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            className="input !py-2 !pl-9 !text-sm"
+            placeholder="Search founders, companies, tools, topics…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            aria-label="Search episodes"
+          />
         </div>
       </div>
+
       <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by topic">
-        {["All", ...categories].map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={cat === c}
-            className={chip(cat === c)}
-            onClick={() => setCat(c)}
-          >
-            {c}
-          </button>
-        ))}
+        {["All", ...categories].map((c) => {
+          const active = cat === c;
+          return (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setCat(c)}
+              className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+                active
+                  ? "border-ink bg-ink text-white"
+                  : "border-line bg-white text-mute hover:border-[#c9c8c3] hover:text-ink"
+              }`}
+            >
+              {c}
+            </button>
+          );
+        })}
       </div>
-      <p className="text-sm text-mute">{list.length} videos</p>
+
+      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mute">
+        {list.length} {list.length === 1 ? "video" : "videos"}
+      </p>
+
       {list.length ? (
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {list.map((e) => (
             <EpisodeCard key={e.id} ep={e} />
           ))}
         </div>
       ) : (
-        <p className="rounded-xl border border-line p-10 text-center text-mute">
-          Nothing matches that yet. Try another search.
-        </p>
+        <div className="rounded-xl border border-line bg-panel/60 p-10 text-center">
+          <p className="text-sm text-mute">Nothing matches that yet. Try another search or topic.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setQ("");
+              setCat("All");
+              setKind("all");
+            }}
+            className="btn btn-ghost mt-4"
+          >
+            Clear filters
+          </button>
+        </div>
       )}
     </div>
   );
