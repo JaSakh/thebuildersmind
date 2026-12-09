@@ -63,7 +63,7 @@ they take priority. Optional: `featured: true` puts an episode under "Most watch
 
 ## Put it online (free): Cloudflare
 Hosted as a Cloudflare Worker serving the static `out/` folder (config: `wrangler.jsonc`).
-Live at https://thebuildersmind.ahmadjahids.workers.dev
+Live at https://thebuildersmind.show
 
 - **Automatic:** every push to `main` rebuilds and redeploys (Cloudflare Workers Builds,
   connected in the dashboard under Workers & Pages → thebuildersmind → Settings → Builds).
@@ -71,8 +71,8 @@ Live at https://thebuildersmind.ahmadjahids.workers.dev
 - **Preview the production build locally:** `npm run preview`.
 - **Form endpoint:** add `NEXT_PUBLIC_FORM_ENDPOINT` under Settings → Build → Variables
   (it's read at build time, so it must be a *build* variable).
-- **Domain:** add thebuildersmind.com to the same Cloudflare account, then
-  Settings → Domains & Routes → Add → Custom domain.
+- **Domain:** connected to `thebuildersmind.show` under
+  Workers & Pages → thebuildersmind → Domains → Custom Domains and Routes.
 
 ## GitHub Pages (temporary home)
 `.github/workflows/pages.yml` builds and publishes the site on every push to `main`.

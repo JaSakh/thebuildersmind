@@ -5,7 +5,7 @@ import FounderMarquee from "@/components/FounderMarquee";
 import Newsletter from "@/components/Newsletter";
 import SubmitForm from "@/components/SubmitForm";
 import { categories, companies, episodes, founders, slugOf, thumb } from "@/lib/episodes";
-import { newsletterNote, site } from "@/lib/site";
+import { site } from "@/lib/site";
 
 const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
 
@@ -42,25 +42,38 @@ export default function Home() {
               <Link href="/episodes/" className="btn btn-primary">Watch episodes</Link>
               <Link href="/apply/" className="btn btn-ghost">Demo your product →</Link>
             </div>
-            <div className="rise max-w-md space-y-2 pt-1" style={delay(620)}>
-              <SubmitForm
-                subject="Newsletter signup"
-                submitLabel="Subscribe"
-                success="You're in. Watch your inbox for the next episode."
-                comingSoon={site.newsletterEnabled ? undefined : newsletterNote}
-                className="flex gap-2"
-              >
-                <input
-                  className="input min-w-0"
-                  type="email"
-                  name="email"
-                  required
-                  placeholder="you@startup.com"
-                  aria-label="Email address"
-                />
-              </SubmitForm>
-              <p className="text-sm text-mute">One email per episode: the product, the demo, the founder&apos;s key lesson.</p>
-            </div>
+            {site.newsletterEnabled ? (
+              <div className="rise max-w-md space-y-2 pt-1" style={delay(620)}>
+                <SubmitForm
+                  subject="Newsletter signup"
+                  submitLabel="Subscribe"
+                  success="You're in. Watch your inbox for the next episode."
+                  className="flex gap-2"
+                >
+                  <input
+                    className="input min-w-0"
+                    type="email"
+                    name="email"
+                    required
+                    placeholder="you@startup.com"
+                    aria-label="Email address"
+                  />
+                </SubmitForm>
+                <p className="text-sm text-mute">One email per episode: the product, the demo, the founder&apos;s key lesson.</p>
+              </div>
+            ) : (
+              <p className="rise text-sm text-mute" style={delay(620)}>
+                Newsletter launching soon · Subscribe on{" "}
+                <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-brand underline-offset-4 hover:text-brand">
+                  YouTube
+                </a>{" "}
+                or{" "}
+                <a href={site.links.spotify} target="_blank" rel="noopener noreferrer" className="text-ink underline decoration-brand underline-offset-4 hover:text-brand">
+                  Spotify
+                </a>{" "}
+                for new episodes.
+              </p>
+            )}
           </div>
 
           <div className="rise" style={delay(300)}>
@@ -74,7 +87,10 @@ export default function Home() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={thumb(latest.id)}
-                    alt=""
+                    alt={`${latest.title}${latest.guest ? ` with ${latest.guest}` : ""}`}
+                    width={480}
+                    height={360}
+                    fetchPriority="high"
                     className="h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 grid place-items-center bg-black/30 transition group-hover:bg-black/10">

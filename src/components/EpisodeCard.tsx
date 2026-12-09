@@ -12,7 +12,9 @@ export default function EpisodeCard({ ep }: { ep: FullEpisode }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={thumb(ep.id)}
-          alt=""
+          alt={`${ep.title}${ep.guest ? ` — ${ep.guest}` : ""}${ep.company ? ` (${ep.company})` : ""}`}
+          width={480}
+          height={360}
           loading="lazy"
           className="h-full w-full object-cover opacity-90 transition duration-500 ease-out group-hover:scale-[1.07] group-hover:opacity-100"
         />
