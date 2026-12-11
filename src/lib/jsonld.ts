@@ -1,5 +1,14 @@
-import type { FullEpisode } from "./episodes";
-import { slugOf, thumb, watchUrl } from "./episodes";
+import type { Category, Company, FullEpisode } from "./episodes";
+import {
+  categoryMeta,
+  categorySlug,
+  companyMeta,
+  companySlug,
+  slugOf,
+  thumb,
+  thumbFallback,
+  watchUrl,
+} from "./episodes";
 import { site } from "./site";
 
 /** Escapes `<` so JSON-LD script tags are safe from XSS injection. */
@@ -44,7 +53,7 @@ export function rootGraphJsonLd() {
         "@type": "Organization",
         "@id": ORG_ID,
         name: site.name,
-        url: site.url,
+        url: `${site.url}/`,
         logo: `${site.url}/logo.png`,
         description: site.description,
         sameAs,
@@ -55,6 +64,7 @@ export function rootGraphJsonLd() {
         "@id": HOST_ID,
         name: founder.name,
         jobTitle: founder.role,
+        image: `${site.url}${founder.photo}`,
         url: founder.links.linkedin,
         sameAs: [founder.links.x, founder.links.linkedin, founder.links.substack],
         worksFor: { "@id": ORG_ID },
@@ -69,7 +79,9 @@ export function rootGraphJsonLd() {
         "@id": SERIES_ID,
         name: site.name,
         description: site.description,
-        url: site.url,
+        url: `${site.url}/`,
+        image: `${site.url}/og.png`,
+        webFeed: `${site.url}/feed.xml`,
         inLanguage: "en",
         author: { "@id": HOST_ID },
         publisher: { "@id": ORG_ID },
@@ -80,9 +92,17 @@ export function rootGraphJsonLd() {
         "@id": WEBSITE_ID,
         name: site.name,
         description: site.description,
-        url: site.url,
+        url: `${site.url}/`,
         inLanguage: "en",
         publisher: { "@id": ORG_ID },
+        potentialAction: {
+          "@type": "SearchAction",
+          target: {
+            "@type": "EntryPoint",
+            urlTemplate: `${site.url}/episodes/?q={search_term_string}`,
+          },
+          "query-input": "required name=search_term_string",
+        },
         creator: {
           "@type": "Person",
           name: site.builtBy.name,
@@ -94,6 +114,18 @@ export function rootGraphJsonLd() {
   };
 }
 
+export function breadcrumbList(items: Array<{ name: string; path: string }>) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${site.url}${item.path.startsWith("/") ? item.path : `/${item.path}`}`,
+    })),
+  };
+}
+
 /** Connected VideoObject + PodcastEpisode + BreadcrumbList JSON-LD for an episode page. */
 export function episodeGraphJsonLd(ep: FullEpisode) {
   const slug = slugOf(ep);
@@ -102,40 +134,69 @@ export function episodeGraphJsonLd(ep: FullEpisode) {
   const uploadDate = isoUploadDate(ep.published);
   const duration = ep.lengthSeconds ? isoDuration(ep.lengthSeconds) : undefined;
   const description = ep.notes ?? `${ep.title} on ${site.name}.`;
+  const meta = ep.company ? companyMeta[ep.company] : undefined;
+  const startupUrl = ep.company ? `${site.url}/startups/${companySlug(ep.company)}/` : undefined;
+
+  // Guard against YouTube description timestamps that exceed the actual video lengthSeconds.
+  const validChapters = ep.chapters.filter((c) => !ep.lengthSeconds || c.start < ep.lengthSeconds);
+  const clips = validChapters.flatMap((c, i) => {
+    const nextStart = validChapters[i + 1]?.start ?? ep.lengthSeconds;
+    if (nextStart !== undefined && nextStart <= c.start) return [];
+    return [
+      {
+        "@type": "Clip",
+        name: c.title,
+        startOffset: c.start,
+        ...(nextStart !== undefined && { endOffset: nextStart }),
+        url: `${pageUrl}?t=${c.start}`,
+      },
+    ];
+  });
+
+  const startupEntity = ep.company
+    ? {
+        "@type": "Organization",
+        "@id": `${startupUrl}#organization`,
+        name: ep.company,
+        url: meta?.website ?? startupUrl,
+        ...(meta?.website && startupUrl && { sameAs: [meta.website] }),
+        description: meta?.tagline ?? `${ep.category} startup featured on ${site.name}`,
+        ...(meta?.country && {
+          address: {
+            "@type": "PostalAddress",
+            ...(meta.city && { addressLocality: meta.city }),
+            addressCountry: meta.country,
+          },
+        }),
+      }
+    : undefined;
 
   const graph: Record<string, unknown>[] = [
-    {
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
-        { "@type": "ListItem", position: 2, name: "Episodes", item: `${site.url}/episodes/` },
-        { "@type": "ListItem", position: 3, name: ep.title, item: pageUrl },
-      ],
-    },
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Episodes", path: "/episodes/" },
+      { name: ep.category, path: `/topics/${categorySlug(ep.category)}/` },
+      { name: ep.title, path: `/episodes/${slug}/` },
+    ]),
     {
       "@type": "VideoObject",
       "@id": `${pageUrl}#video`,
       name: ep.title,
       description,
-      thumbnailUrl: thumb(ep.id),
+      thumbnailUrl: [thumb(ep.id), thumbFallback(ep.id)],
       embedUrl: `https://www.youtube.com/embed/${ep.id}`,
       url: pageUrl,
       sameAs: ytUrl,
       inLanguage: "en",
       publisher: { "@id": ORG_ID },
+      potentialAction: {
+        "@type": "SeekToAction",
+        target: `${pageUrl}?t={seek_to_second_number}`,
+        "startOffset-input": "required name=seek_to_second_number",
+      },
       ...(uploadDate && { uploadDate }),
       ...(duration && { duration }),
-      ...(ep.chapters.length > 0 && {
-        hasPart: ep.chapters.map((c, i) => ({
-          "@type": "Clip",
-          name: c.title,
-          startOffset: c.start,
-          ...((ep.chapters[i + 1]?.start ?? ep.lengthSeconds) && {
-            endOffset: ep.chapters[i + 1]?.start ?? ep.lengthSeconds,
-          }),
-          url: `${ytUrl}&t=${c.start}s`,
-        })),
-      }),
+      ...(clips.length > 0 && { hasPart: clips }),
     },
   ];
 
@@ -145,7 +206,7 @@ export function episodeGraphJsonLd(ep: FullEpisode) {
           "@type": "Person",
           name: ep.guest,
           ...(ep.role && { jobTitle: ep.role }),
-          ...(ep.company && { worksFor: { "@type": "Organization", name: ep.company } }),
+          ...(startupEntity && { worksFor: startupEntity }),
         }
       : undefined;
 
@@ -160,18 +221,118 @@ export function episodeGraphJsonLd(ep: FullEpisode) {
       ...(uploadDate && { datePublished: uploadDate }),
       ...(duration && { timeRequired: duration }),
       ...(guestEntity && { actor: guestEntity }),
-      ...(ep.company && {
-        about: {
-          "@type": "Organization",
-          name: ep.company,
-          description: `${ep.category} startup featured on ${site.name}`,
-        },
-      }),
+      ...(startupEntity && { about: startupEntity }),
+    });
+  } else {
+    graph.push({
+      "@type": "LearningResource",
+      "@id": `${pageUrl}#tutorial`,
+      name: ep.title,
+      description,
+      url: pageUrl,
+      inLanguage: "en",
+      learningResourceType: "Video Tutorial",
+      author: { "@id": HOST_ID },
+      publisher: { "@id": ORG_ID },
+      associatedMedia: { "@id": `${pageUrl}#video` },
+      ...(uploadDate && { datePublished: uploadDate }),
+      ...(duration && { timeRequired: duration }),
+      ...(startupEntity && { about: startupEntity }),
     });
   }
 
   return {
     "@context": "https://schema.org",
     "@graph": graph,
+  };
+}
+
+/** CollectionPage + BreadcrumbList JSON-LD for topic hubs and /tutorials/. */
+export function topicGraphJsonLd(category: Category, items: FullEpisode[]) {
+  const slug = categorySlug(category);
+  const meta = categoryMeta[category];
+  const pageUrl = `${site.url}/topics/${slug}/`;
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbList([
+        { name: "Home", path: "/" },
+        { name: "Episodes", path: "/episodes/" },
+        { name: category, path: `/topics/${slug}/` },
+      ]),
+      {
+        "@type": "CollectionPage",
+        "@id": `${pageUrl}#webpage`,
+        name: `${meta.headline} · ${site.name}`,
+        description: meta.description,
+        url: pageUrl,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: {
+          "@type": "ItemList",
+          numberOfItems: items.length,
+          itemListElement: items.map((e, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            name: e.title,
+            url: `${site.url}/episodes/${slugOf(e)}/`,
+          })),
+        },
+      },
+    ],
+  };
+}
+
+/** ProfilePage + Organization + Person + BreadcrumbList JSON-LD for /startups/[slug]/. */
+export function startupGraphJsonLd(company: Company) {
+  const pageUrl = `${site.url}/startups/${company.slug}/`;
+  const main = company.episodes.find((e) => e.kind === "episode") ?? company.episodes[0];
+  const description =
+    company.tagline ??
+    main?.notes ??
+    `${company.name} live product demo and founder story on ${site.name}.`;
+
+  const orgEntity: Record<string, unknown> = {
+    "@type": "Organization",
+    "@id": `${pageUrl}#organization`,
+    name: company.name,
+    description,
+    url: company.website ?? pageUrl,
+    ...(company.website && { sameAs: [company.website] }),
+    ...(company.country && {
+      address: {
+        "@type": "PostalAddress",
+        ...(company.city && { addressLocality: company.city }),
+        addressCountry: company.country,
+      },
+    }),
+    ...(company.people.length > 0 && {
+      founder: company.people.map((p) => ({
+        "@type": "Person",
+        name: p.name,
+        ...(p.role && { jobTitle: p.role }),
+      })),
+    }),
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      breadcrumbList([
+        { name: "Home", path: "/" },
+        { name: "Founders", path: "/founders/" },
+        { name: company.name, path: `/startups/${company.slug}/` },
+      ]),
+      {
+        "@type": "ProfilePage",
+        "@id": `${pageUrl}#webpage`,
+        name: `${company.name} — Live Demo & Founder Story · ${site.name}`,
+        description,
+        url: pageUrl,
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: { "@id": `${pageUrl}#organization` },
+      },
+      orgEntity,
+    ],
   };
 }

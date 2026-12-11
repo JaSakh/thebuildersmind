@@ -7,7 +7,7 @@ export default function Newsletter({ compact = false }: { compact?: boolean }) {
       <div className={compact ? "space-y-4" : "grid items-center gap-6 md:grid-cols-[1.3fr_1fr]"}>
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
-            The Builder&apos;s Brief{site.newsletterEnabled ? "" : " · Launching soon"}
+            The Builder&apos;s Brief
           </p>
           <h2 className={`font-bold tracking-tight text-ink ${compact ? "text-lg" : "text-2xl"}`}>
             New European products, before everyone else finds them.
@@ -34,11 +34,14 @@ export default function Newsletter({ compact = false }: { compact?: boolean }) {
           </SubmitForm>
         ) : (
           <div className={`flex flex-wrap gap-2.5 ${compact ? "flex-col" : "md:justify-end"}`}>
-            <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
-              Subscribe on YouTube ↗
+            <a href={site.founder.links.substack} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+              Subscribe on Substack ↗
+            </a>
+            <a href={site.links.youtubeSubscribe} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+              YouTube ↗
             </a>
             <a href={site.links.spotify} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
-              Follow on Spotify ↗
+              Spotify ↗
             </a>
           </div>
         )}

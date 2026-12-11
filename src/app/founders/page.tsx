@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
-import { companies, slugOf, thumb } from "@/lib/episodes";
+import { categorySlug, companies, slugOf, thumb } from "@/lib/episodes";
 import { serializeJsonLd } from "@/lib/jsonld";
 import { pageMetadata, site } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata(
   "/founders/",
   "Featured founders & products",
-  "Every European startup that has demoed its product on The Builder's Mind.",
+  "Every European startup that has demoed its product live on The Builder's Mind, with permanent founder profiles and demo videos.",
 );
 
 export default function FoundersPage() {
@@ -22,15 +22,12 @@ export default function FoundersPage() {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: list.length,
-      itemListElement: list.map((c, i) => {
-        const main = c.episodes.find((e) => e.kind === "episode") ?? c.episodes[0];
-        return {
-          "@type": "ListItem",
-          position: i + 1,
-          name: c.name,
-          url: `${site.url}/episodes/${slugOf(main)}/`,
-        };
-      }),
+      itemListElement: list.map((c, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        name: c.name,
+        url: `${site.url}/startups/${c.slug}/`,
+      })),
     },
   };
 
@@ -44,32 +41,48 @@ export default function FoundersPage() {
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {list.map((c) => {
           const main = c.episodes.find((e) => e.kind === "episode") ?? c.episodes[0];
+          const profileHref = `/startups/${c.slug}/`;
           return (
             <div
               key={c.name}
               className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:border-[#cfcec9] hover:shadow-xs"
             >
               <Link
-                href={`/episodes/${slugOf(main)}/`}
+                href={profileHref}
                 className="relative block aspect-video overflow-hidden border-b border-line bg-panel"
-                tabIndex={-1}
-                aria-hidden
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={thumb(main.id)}
-                  alt=""
-                  width={480}
-                  height={360}
+                  alt={`${c.name} live product demo on ${site.name}`}
+                  width={1280}
+                  height={720}
                   loading="lazy"
                   className="h-full w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]"
                 />
               </Link>
               <div className="flex flex-1 flex-col p-5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand">{c.category}</p>
-                <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">{c.name}</h2>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em]">
+                  <Link href={`/topics/${categorySlug(c.category)}/`} className="text-brand hover:underline">
+                    {c.category}
+                  </Link>
+                  {c.country && (
+                    <>
+                      <span className="text-line">·</span>
+                      <span className="text-mute">{c.country}</span>
+                    </>
+                  )}
+                </div>
+                <h2 className="mt-1 text-lg font-bold tracking-tight text-ink">
+                  <Link href={profileHref} className="transition-colors hover:text-brand">
+                    {c.name}
+                  </Link>
+                </h2>
+                {c.tagline && (
+                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-mute">{c.tagline}</p>
+                )}
                 {c.people.length > 0 && (
-                  <div className="mt-2 space-y-0.5 text-sm">
+                  <div className="mt-2.5 space-y-0.5 text-sm">
                     {c.people.map((p) => (
                       <p key={p.name}>
                         <span className="font-medium text-ink">{p.name}</span>
@@ -90,6 +103,11 @@ export default function FoundersPage() {
                       {e.title}
                     </Link>
                   ))}
+                </div>
+                <div className="mt-auto pt-4">
+                  <Link href={profileHref} className="text-xs font-semibold text-brand hover:underline">
+                    View startup profile →
+                  </Link>
                 </div>
               </div>
             </div>

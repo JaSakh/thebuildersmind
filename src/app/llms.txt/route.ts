@@ -1,4 +1,4 @@
-import { categories, companies, episodes, slugOf } from "@/lib/episodes";
+import { categories, categoryMeta, categorySlug, companies, episodes, slugOf } from "@/lib/episodes";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -14,6 +14,7 @@ export function GET() {
     `> ${site.tagline}. ${site.description}`,
     "",
     `- Website: ${site.url}/`,
+    `- RSS Feed: ${site.url}/feed.xml`,
     `- Founder & Host: ${site.founder.name} (Founder of Maybe Labs: ${site.founder.ventures[0].url} and ShowMeYourSaaS: ${site.founder.ventures[1].url})`,
     `- Host Profiles: X (${site.founder.links.x}), LinkedIn (${site.founder.links.linkedin}), Substack (${site.founder.links.substack})`,
     `- Cadence: ${site.cadence}`,
@@ -21,16 +22,30 @@ export function GET() {
     `- Spotify: ${site.links.spotify}`,
     `- LinkedIn: ${site.links.linkedin}`,
     `- Topics: ${categories.join(", ")}`,
-    `- Full catalog with summaries and chapters: ${site.url}/llms-full.txt`,
+    `- Full catalog with summaries, startup websites, countries, and chapters: ${site.url}/llms-full.txt`,
     "",
     "## Key Pages",
     "",
-    `- [Home](${site.url}/): Overview, latest episode, founder marquee, and featured demos`,
+    `- [Home](${site.url}/): Overview, latest episode, and featured demos`,
     `- [All Episodes](${site.url}/episodes/): Searchable catalog of ${founderEpisodes.length} founder episodes and ${tutorials.length} tutorials`,
+    `- [Product Tutorials](${site.url}/tutorials/): ${tutorials.length} hands-on walkthroughs of AI app builders, agents, and developer tools`,
     `- [Featured Founders & Products](${site.url}/founders/): Directory of ${startupList.length} European startups demoed on the show`,
     `- [About & FAQ](${site.url}/about/): Mission, host & team, and frequently asked questions`,
     `- [Apply to Demo](${site.url}/apply/): Eligibility and application for European founders`,
     `- [Sponsor the Show](${site.url}/sponsor/): Sponsorship formats and audience overview`,
+    "",
+    `## Topic Hubs (${categories.length})`,
+    "",
+    ...categories.map(
+      (c) => `- [${c}](${site.url}/topics/${categorySlug(c)}/): ${categoryMeta[c].description}`,
+    ),
+    "",
+    `## Featured European Startups (${startupList.length})`,
+    "",
+    ...startupList.map((c) => {
+      const origin = [c.city, c.country].filter(Boolean).join(", ");
+      return `- [${c.name}](${site.url}/startups/${c.slug}/)${origin ? ` (${origin}, ${c.category})` : ` (${c.category})`}${c.tagline ? `: ${c.tagline}` : ""}`;
+    }),
     "",
     `## Featured Founder Episodes (${founderEpisodes.length})`,
     "",

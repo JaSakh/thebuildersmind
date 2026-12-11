@@ -1,7 +1,7 @@
 import Link from "next/link";
 import HomeEpisodeShelf from "@/components/HomeEpisodeShelf";
 import Newsletter from "@/components/Newsletter";
-import { categories, companies, episodes, slugOf, thumb } from "@/lib/episodes";
+import { categories, categorySlug, companies, episodes, slugOf, thumb } from "@/lib/episodes";
 import { site } from "@/lib/site";
 
 const WAVEFORM = [6, 12, 9, 18, 14, 8, 16, 22, 13, 9, 19, 15, 7, 14, 20, 11, 8, 15, 10, 6, 12, 17, 9, 7];
@@ -86,8 +86,8 @@ export default function Home() {
                 <img
                   src={thumb(latest.id)}
                   alt={`${latest.title}${latest.guest ? ` with ${latest.guest}` : ""}`}
-                  width={480}
-                  height={360}
+                  width={1280}
+                  height={720}
                   fetchPriority="high"
                   className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
                 />
@@ -173,6 +173,29 @@ export default function Home() {
 
       {/* Interactive Episode Grid (Latest / Most watched / Tutorials + Search) */}
       <HomeEpisodeShelf />
+
+      {/* Browse by Topic (indexable topic hub links) */}
+      <section aria-labelledby="home-topics-heading" className="space-y-4 border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="home-topics-heading" className="text-lg font-bold tracking-tight text-ink">
+            Explore by topic
+          </h2>
+          <Link href="/tutorials/" className="text-sm font-medium text-mute hover:text-ink">
+            Hands-on tutorials →
+          </Link>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <Link
+              key={c}
+              href={`/topics/${categorySlug(c)}/`}
+              className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-mute transition hover:border-ink hover:text-ink"
+            >
+              {c}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Trust & Host + Apply Band */}
       <section className="grid gap-8 border-t border-line pt-12 lg:grid-cols-[1fr_1.35fr] lg:items-start">

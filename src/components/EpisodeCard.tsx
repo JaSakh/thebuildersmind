@@ -20,8 +20,8 @@ export default function EpisodeCard({ ep }: { ep: FullEpisode }) {
         <img
           src={thumb(ep.id)}
           alt={`${ep.title}${ep.guest ? ` — ${ep.guest}` : ""}${ep.company ? ` (${ep.company})` : ""}`}
-          width={480}
-          height={360}
+          width={1280}
+          height={720}
           loading="lazy"
           className="h-full w-full object-cover transition duration-300 ease-out group-hover:scale-[1.03]"
         />

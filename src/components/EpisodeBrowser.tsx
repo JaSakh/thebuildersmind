@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { categories, episodes, type FullEpisode } from "@/lib/episodes";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { categories, categorySlug, episodes, type FullEpisode } from "@/lib/episodes";
 import EpisodeCard from "./EpisodeCard";
 
 // Everything a visitor might search for, including tools named in summaries and chapters.
@@ -14,6 +15,15 @@ export default function EpisodeBrowser() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<string>("All");
   const [kind, setKind] = useState<"all" | "episode" | "tutorial">("all");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get("q");
+    if (initialQ) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setQ(initialQ);
+    }
+  }, []);
 
   const list = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -99,9 +109,19 @@ export default function EpisodeBrowser() {
         })}
       </div>
 
-      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mute">
-        {list.length} {list.length === 1 ? "video" : "videos"}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.08em] text-mute">
+          {list.length} {list.length === 1 ? "video" : "videos"}
+        </p>
+        {cat !== "All" && (
+          <Link
+            href={`/topics/${categorySlug(cat as (typeof categories)[number])}/`}
+            className="text-xs font-medium text-brand hover:underline"
+          >
+            Open {cat} hub →
+          </Link>
+        )}
+      </div>
 
       {list.length ? (
         <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
