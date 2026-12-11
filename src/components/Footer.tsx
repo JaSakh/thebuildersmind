@@ -22,6 +22,7 @@ export default function Footer() {
           <p className="font-semibold text-ink">Show</p>
           <Link href="/episodes/" className="block text-mute transition-colors hover:text-ink">All episodes</Link>
           <Link href="/tutorials/" className="block text-mute transition-colors hover:text-ink">Product tutorials</Link>
+          <Link href="/guides/" className="block text-mute transition-colors hover:text-ink">Comparison guides</Link>
           <Link href="/founders/" className="block text-mute transition-colors hover:text-ink">Featured founders</Link>
           <Link href="/apply/" className="block text-mute transition-colors hover:text-ink">Apply to demo</Link>
           <Link href="/sponsor/" className="block text-mute transition-colors hover:text-ink">Sponsor the show</Link>

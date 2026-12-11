@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import EpisodeCard from "@/components/EpisodeCard";
 import EpisodePlayer from "@/components/EpisodePlayer";
 import Newsletter from "@/components/Newsletter";
+import { getEpisodeFaqs } from "@/lib/episode-faqs";
 import {
   categorySlug,
   companyMeta,
   companySlug,
   episodes,
+  formatTime,
   getEpisode,
   related,
   seoTitleOf,
@@ -18,6 +20,7 @@ import {
 } from "@/lib/episodes";
 import { episodeGraphJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { site } from "@/lib/site";
+import { getTranscript, transcriptPlainText } from "@/lib/transcripts";
 
 const truncate = (s: string, n: number) =>
   s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n - 1)).replace(/[,;:.!?-]+$/, "") + "…";
@@ -64,8 +67,13 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
   const ep = getEpisode(slug);
   if (!ep) notFound();
   const more = related(ep, 4);
+  const faqs = getEpisodeFaqs(ep.id);
+  const transcript = getTranscript(ep.id);
 
-  const jsonLd = episodeGraphJsonLd(ep);
+  const jsonLd = episodeGraphJsonLd(ep, {
+    transcript: transcriptPlainText(ep.id),
+    faqs,
+  });
   const published = ep.published
     ? new Date(`${ep.published}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : null;
@@ -180,6 +188,56 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
               </ul>
             </div>
           ) : null}
+
+          {faqs.length > 0 && (
+            <section aria-labelledby="episode-faq-heading" className="space-y-3">
+              <h2 id="episode-faq-heading" className="text-lg font-bold tracking-tight text-ink">
+                Key questions answered
+              </h2>
+              <div className="divide-y divide-line rounded-xl border border-line bg-white">
+                {faqs.map((item) => (
+                  <details key={item.q} open className="group p-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink">
+                      {item.q}
+                      <span className="text-xl leading-none text-brand transition duration-200 group-open:rotate-45">+</span>
+                    </summary>
+                    <p className="mt-2.5 text-sm leading-relaxed text-mute md:text-[15px]">{item.a}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {transcript.length > 0 && (
+            <section aria-labelledby="episode-transcript-heading">
+              <details className="group rounded-xl border border-line bg-white p-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
+                  <div>
+                    <h2 id="episode-transcript-heading" className="text-sm font-semibold uppercase tracking-[0.08em] text-ink">
+                      Full Episode Transcript
+                    </h2>
+                    <p className="mt-0.5 text-xs text-mute">
+                      {transcript.length} timestamped sections — click any timestamp to jump in the video
+                    </p>
+                  </div>
+                  <span className="text-xl leading-none text-brand transition duration-200 group-open:rotate-45">+</span>
+                </summary>
+                <div className="mt-5 space-y-4 border-t border-line pt-5">
+                  {transcript.map((seg) => (
+                    <div key={seg.start} className="flex gap-3 text-sm leading-relaxed text-mute">
+                      <a
+                        href={`?t=${seg.start}`}
+                        className="mt-0.5 w-12 shrink-0 font-mono text-xs font-medium text-brand hover:underline"
+                      >
+                        {formatTime(seg.start)}
+                      </a>
+                      <p>{seg.text}</p>
+                    </div>
+                  ))}
+                </div>
+              </details>
+            </section>
+          )}
         </div>
 
         <aside className="space-y-4">

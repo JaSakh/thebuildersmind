@@ -8,6 +8,7 @@ const nav = [
   { href: "/", label: "Home", exact: true },
   { href: "/episodes/", label: "Episodes" },
   { href: "/tutorials/", label: "Tutorials" },
+  { href: "/guides/", label: "Guides" },
   { href: "/founders/", label: "Founders" },
   { href: "/sponsor/", label: "Sponsor" },
   { href: "/about/", label: "About" },
@@ -85,7 +86,7 @@ export default function Header() {
       </div>
 
       {/* Tier 2: Centered publication navigation tabs */}
-      <nav aria-label="Primary" className="mx-auto flex max-w-[1160px] items-center justify-between px-4 sm:justify-center sm:gap-2 sm:px-5">
+      <nav aria-label="Primary" className="mx-auto flex max-w-[1160px] items-center gap-3 overflow-x-auto px-4 sm:justify-center sm:gap-2 sm:px-5">
         {nav.map((n) => {
           const active = isActive(n.href, n.exact);
           return (

@@ -36,7 +36,9 @@ It guesses the guest and company from the title, so **check each line marked
 bot commits to `main`.
 
 Run it yourself any time: `node scripts/youtube.mjs`
-(add `--refresh` to re-read every video, e.g. after editing descriptions on YouTube).
+(add `--refresh` to re-read every video, or `--transcripts` from a local machine to fetch English
+captions into `src/lib/transcripts.json`; you can also drop YouTube Studio `.vtt`/`.srt` files
+named `<videoId>.vtt` inside a `transcripts/` folder and re-run the script).
 To keep a video off the site, add its ID to `IGNORE` in `scripts/youtube.mjs`.
 
 ### Chapters, summary and topics come from the YouTube description

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { categories, categorySlug, companies, episodes, slugOf } from "@/lib/episodes";
+import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -12,11 +13,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", changeFrequency: "weekly", priority: 1.0 },
     { path: "episodes/", changeFrequency: "weekly", priority: 0.9 },
     { path: "tutorials/", changeFrequency: "weekly", priority: 0.85 },
+    { path: "guides/", changeFrequency: "weekly", priority: 0.9 },
     { path: "founders/", changeFrequency: "weekly", priority: 0.9 },
     { path: "about/", changeFrequency: "monthly", priority: 0.7 },
     { path: "apply/", changeFrequency: "monthly", priority: 0.7 },
     { path: "sponsor/", changeFrequency: "monthly", priority: 0.6 },
   ];
+
+  const guidePages = guides.map((g) => ({
+    url: `${site.url}/guides/${g.slug}/`,
+    lastModified: new Date(`${g.updated}T00:00:00Z`),
+    changeFrequency: "monthly" as const,
+    priority: 0.85,
+  }));
 
   const topicPages = categories.map((cat) => {
     const newest = episodes.find((e) => e.category === cat && e.published)?.published;
@@ -45,6 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency,
       priority,
     })),
+    ...guidePages,
     ...topicPages,
     ...startupPages,
     ...episodes.map((e) => ({
