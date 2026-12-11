@@ -14,52 +14,52 @@ export default function Home() {
 
   return (
     <div className="space-y-10 pb-6 pt-7 md:pt-9">
-      {/* Contained Show Showcase Banner (Lenny's Podcast inspired) */}
+      {/* Option 4: Soft Brand Blush Show Showcase */}
       <section
         aria-label="Latest episode showcase"
-        className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E1D1B] via-[#262523] to-[#312F2C] p-5 text-white shadow-sm sm:p-6 md:p-9 lg:p-10"
+        className="overflow-hidden rounded-2xl border border-blush-line bg-blush p-5 text-ink sm:p-7 md:p-9 lg:p-10"
       >
-        <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
+        <div className="grid items-center gap-7 lg:grid-cols-[1.12fr_1fr] lg:gap-10">
           <div className="min-w-0 space-y-5">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo.png`}
                 alt=""
-                width={36}
-                height={36}
-                className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-white/15"
+                width={30}
+                height={30}
+                className="h-[30px] w-[30px] shrink-0 rounded-full object-cover"
               />
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b9b5ae]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-brand">
                 Showcase · Hosted by {site.host}
               </p>
             </div>
 
             <div className="space-y-2.5">
-              <h1 className="text-2xl font-bold leading-[1.14] tracking-tight text-white sm:text-3xl md:text-4xl">
+              <h1 className="font-editorial text-3xl font-bold leading-[1.12] tracking-tight text-ink sm:text-[34px] md:text-[40px]">
                 {site.name}: European Founders | Live Demos
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-[#d2cec7] md:text-[15px]">
+              <p className="max-w-xl text-sm leading-relaxed text-mute md:text-[15px]">
                 Every episode, a European founder shares their screen and demos their real product live — early prototypes, pivots, and scaling.
               </p>
             </div>
 
-            {/* Inline Latest Episode Play Bar */}
+            {/* Crisp white inline Latest Episode Play Bar */}
             <Link
               href={`/episodes/${slugOf(latest)}/`}
-              className="group flex min-w-0 items-center gap-3 rounded-xl border border-white/12 bg-white/[0.06] px-3.5 py-3 transition hover:border-white/25 hover:bg-white/[0.1] sm:gap-3.5 sm:px-4"
+              className="group flex min-w-0 items-center gap-3.5 rounded-xl border border-[#ebdcd8] bg-white px-4 py-3.5 shadow-[0_2px_10px_rgba(166,38,27,0.05)] transition hover:border-brand/40 hover:shadow-[0_4px_16px_rgba(166,38,27,0.09)]"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-sm text-brand shadow-sm transition group-hover:scale-105">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-sm text-white shadow-xs transition group-hover:scale-105 group-hover:bg-brand-hover">
                 ▶
               </span>
               <span className="min-w-0 flex-1">
-                <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#c8c4bc]">
+                <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-brand">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
                   </svg>
                   <span>Latest{latest.duration ? ` · ${latest.duration}` : ""}</span>
                 </span>
-                <span className="mt-0.5 block truncate text-xs font-semibold uppercase tracking-[0.04em] text-white sm:text-[13px]">
+                <span className="mt-0.5 line-clamp-2 block text-xs font-semibold uppercase tracking-[0.03em] text-ink sm:text-[13px]">
                   {latest.title}
                 </span>
               </span>
@@ -68,20 +68,20 @@ export default function Home() {
                   <span
                     key={i}
                     style={{ height: `${h}px` }}
-                    className={`w-[2px] rounded-full ${i < 9 ? "bg-brand" : "bg-white/30"}`}
+                    className={`w-[2px] rounded-full ${i < 10 ? "bg-brand" : "bg-[#d9d2ce]"}`}
                   />
                 ))}
               </span>
             </Link>
           </div>
 
-          {/* Crisp white-framed 16:9 latest demo still */}
+          {/* Crisp unobstructed 16:9 latest demo card */}
           <div className="min-w-0">
             <Link
               href={`/episodes/${slugOf(latest)}/`}
-              className="group block overflow-hidden rounded-xl bg-white p-1.5 shadow-lg transition hover:-translate-y-0.5"
+              className="group block overflow-hidden rounded-xl border border-[#ebdcd8] bg-white shadow-[0_4px_18px_rgba(28,27,26,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,27,26,0.1)]"
             >
-              <div className="relative aspect-video overflow-hidden rounded-lg bg-[#141413]">
+              <div className="relative aspect-video overflow-hidden bg-[#181716]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={thumb(latest.id)}
@@ -91,21 +91,24 @@ export default function Home() {
                   fetchPriority="high"
                   className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-2.5 top-2.5 rounded bg-brand px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-white shadow-xs">
-                  Live demo
-                </span>
-                <span className="absolute inset-0 grid place-items-center bg-black/20 transition group-hover:bg-black/10">
-                  <span className="grid h-13 w-13 place-items-center rounded-full bg-white/95 text-lg text-ink shadow-md transition group-hover:scale-105">
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0 grid place-items-center bg-black/0 transition duration-200 group-hover:bg-black/20"
+                >
+                  <span className="grid h-12 w-12 scale-90 place-items-center rounded-full bg-white/95 text-base text-brand opacity-0 shadow-md transition duration-200 group-hover:scale-100 group-hover:opacity-100">
                     ▶
                   </span>
                 </span>
               </div>
               {latest.guest && (
-                <div className="flex items-center justify-between gap-2 px-2 py-2 text-xs text-mute">
-                  <span className="truncate font-medium text-ink">
-                    {latest.guest}{latest.company ? ` · ${latest.company}` : ""}
+                <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs sm:text-[13px]">
+                  <span className="truncate font-semibold text-ink">
+                    {latest.guest}
+                    {latest.company ? <span className="font-normal text-mute"> · {latest.company}</span> : null}
                   </span>
-                  <span className="shrink-0 font-mono text-[11px] text-mute">Watch demo →</span>
+                  <span className="shrink-0 font-semibold text-brand transition-transform group-hover:translate-x-0.5">
+                    Watch demo →
+                  </span>
                 </div>
               )}
             </Link>
