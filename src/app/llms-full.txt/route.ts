@@ -1,4 +1,6 @@
+import { getEpisodeFaqs } from "@/lib/episode-faqs";
 import { categorySlug, companies, companySlug, episodes, formatTime, slugOf, watchUrl } from "@/lib/episodes";
+import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -19,25 +21,45 @@ export function GET() {
     `- YouTube: ${site.links.youtube}`,
     `- Spotify: ${site.links.spotify}`,
     "",
-    `## European Startups & Founders Featured (${startupList.length})`,
-    "",
-    ...startupList.map((c) => {
-      const people = c.people.map((p) => (p.role ? `${p.name} (${p.role})` : p.name)).join(", ");
-      const origin = [c.city, c.country].filter(Boolean).join(", ");
-      const details = [
-        c.category,
-        origin || null,
-        c.website ? `Website: ${c.website}` : null,
-        `Profile: ${site.url}/startups/${c.slug}/`,
-      ]
-        .filter(Boolean)
-        .join(" | ");
-      return `- **${c.name}** (${details})${people ? ` — ${people}` : ""}${c.tagline ? `. ${c.tagline}` : ""}`;
-    }),
-    "",
-    `## Episodes & Tutorials (${episodes.length})`,
+    `## Field Guides & Comparisons (${guides.length})`,
     "",
   ];
+
+  for (const g of guides) {
+    lines.push(`### ${g.title}`);
+    lines.push(`- URL: ${site.url}/guides/${g.slug}/`);
+    lines.push(`- Updated: ${g.updated}`);
+    lines.push("");
+    lines.push(g.tldr);
+    lines.push("");
+    lines.push("Key takeaways:");
+    for (const t of g.takeaways) lines.push(`- ${t}`);
+    if (g.faqs.length) {
+      lines.push("");
+      lines.push("FAQ:");
+      for (const f of g.faqs) lines.push(`- Q: ${f.q} — A: ${f.a}`);
+    }
+    lines.push("");
+  }
+
+  lines.push(`## European Startups & Founders Featured (${startupList.length})`);
+  lines.push("");
+  for (const c of startupList) {
+    const people = c.people.map((p) => (p.role ? `${p.name} (${p.role})` : p.name)).join(", ");
+    const origin = [c.city, c.country].filter(Boolean).join(", ");
+    const details = [
+      c.category,
+      origin || null,
+      c.website ? `Website: ${c.website}` : null,
+      `Profile: ${site.url}/startups/${c.slug}/`,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+    lines.push(`- **${c.name}** (${details})${people ? ` — ${people}` : ""}${c.tagline ? `. ${c.tagline}` : ""}`);
+  }
+  lines.push("");
+  lines.push(`## Episodes & Tutorials (${episodes.length})`);
+  lines.push("");
 
   for (const e of episodes) {
     lines.push(`### ${e.title}`);
@@ -57,6 +79,12 @@ export function GET() {
       lines.push("");
       lines.push("Key topics:");
       for (const t of e.takeaways) lines.push(`- ${t}`);
+    }
+    const faqs = getEpisodeFaqs(e.id);
+    if (faqs.length) {
+      lines.push("");
+      lines.push("Key questions answered:");
+      for (const f of faqs) lines.push(`- Q: ${f.q} — A: ${f.a}`);
     }
     if (e.chapters.length) {
       lines.push("");

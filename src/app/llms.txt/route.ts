@@ -1,4 +1,5 @@
 import { categories, categoryMeta, categorySlug, companies, episodes, slugOf } from "@/lib/episodes";
+import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -22,17 +23,22 @@ export function GET() {
     `- Spotify: ${site.links.spotify}`,
     `- LinkedIn: ${site.links.linkedin}`,
     `- Topics: ${categories.join(", ")}`,
-    `- Full catalog with summaries, startup websites, countries, and chapters: ${site.url}/llms-full.txt`,
+    `- Full catalog with summaries, Q&As, comparison guides, startup websites, countries, and chapters: ${site.url}/llms-full.txt`,
     "",
     "## Key Pages",
     "",
     `- [Home](${site.url}/): Overview, latest episode, and featured demos`,
     `- [All Episodes](${site.url}/episodes/): Searchable catalog of ${founderEpisodes.length} founder episodes and ${tutorials.length} tutorials`,
     `- [Product Tutorials](${site.url}/tutorials/): ${tutorials.length} hands-on walkthroughs of AI app builders, agents, and developer tools`,
+    `- [Field Guides & Comparisons](${site.url}/guides/): ${guides.length} first-hand comparison guides on European AI app builders, AI agent startups, and bootstrapped SaaS`,
     `- [Featured Founders & Products](${site.url}/founders/): Directory of ${startupList.length} European startups demoed on the show`,
     `- [About & FAQ](${site.url}/about/): Mission, host & team, and frequently asked questions`,
     `- [Apply to Demo](${site.url}/apply/): Eligibility and application for European founders`,
     `- [Sponsor the Show](${site.url}/sponsor/): Sponsorship formats and audience overview`,
+    "",
+    `## Field Guides & Comparisons (${guides.length})`,
+    "",
+    ...guides.map((g) => `- [${g.title}](${site.url}/guides/${g.slug}/): ${g.tldr}`),
     "",
     `## Topic Hubs (${categories.length})`,
     "",

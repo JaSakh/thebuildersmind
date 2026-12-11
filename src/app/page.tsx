@@ -2,6 +2,7 @@ import Link from "next/link";
 import HomeEpisodeShelf from "@/components/HomeEpisodeShelf";
 import Newsletter from "@/components/Newsletter";
 import { categories, categorySlug, companies, episodes, slugOf, thumb } from "@/lib/episodes";
+import { guides } from "@/lib/guides";
 import { site } from "@/lib/site";
 
 const WAVEFORM = [6, 12, 9, 18, 14, 8, 16, 22, 13, 9, 19, 15, 7, 14, 20, 11, 8, 15, 10, 6, 12, 17, 9, 7];
@@ -192,6 +193,37 @@ export default function Home() {
               className="rounded-full border border-line bg-white px-4 py-2 text-xs font-medium text-mute transition hover:border-ink hover:text-ink"
             >
               {c}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Editorial Comparison Guides Shelf */}
+      <section aria-labelledby="home-guides-heading" className="space-y-5 border-t border-line pt-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">Field Guides</p>
+            <h2 id="home-guides-heading" className="mt-0.5 text-xl font-bold tracking-tight text-ink">
+              European tools &amp; playbooks, tested live
+            </h2>
+          </div>
+          <Link href="/guides/" className="text-sm font-medium text-mute hover:text-ink">
+            All guides →
+          </Link>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {guides.map((g) => (
+            <Link
+              key={g.slug}
+              href={`/guides/${g.slug}/`}
+              className="group flex flex-col rounded-xl border border-line bg-white p-5 transition hover:border-brand/50 hover:shadow-xs"
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand">{g.eyebrow}</p>
+              <h3 className="mt-1.5 font-editorial text-base font-bold leading-snug text-ink group-hover:text-brand">
+                {g.title}
+              </h3>
+              <p className="mt-2 line-clamp-2 flex-1 text-xs leading-relaxed text-mute">{g.description}</p>
+              <span className="mt-3 text-xs font-semibold text-brand">Read guide →</span>
             </Link>
           ))}
         </div>

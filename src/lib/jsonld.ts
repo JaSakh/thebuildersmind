@@ -126,8 +126,11 @@ export function breadcrumbList(items: Array<{ name: string; path: string }>) {
   };
 }
 
-/** Connected VideoObject + PodcastEpisode + BreadcrumbList JSON-LD for an episode page. */
-export function episodeGraphJsonLd(ep: FullEpisode) {
+/** Connected VideoObject + PodcastEpisode + BreadcrumbList (+ optional FAQPage) JSON-LD for an episode page. */
+export function episodeGraphJsonLd(
+  ep: FullEpisode,
+  options?: { transcript?: string; faqs?: Array<{ q: string; a: string }> },
+) {
   const slug = slugOf(ep);
   const pageUrl = `${site.url}/episodes/${slug}/`;
   const ytUrl = watchUrl(ep.id);
@@ -196,6 +199,7 @@ export function episodeGraphJsonLd(ep: FullEpisode) {
       },
       ...(uploadDate && { uploadDate }),
       ...(duration && { duration }),
+      ...(options?.transcript && { transcript: options.transcript }),
       ...(clips.length > 0 && { hasPart: clips }),
     },
   ];
@@ -238,6 +242,69 @@ export function episodeGraphJsonLd(ep: FullEpisode) {
       ...(uploadDate && { datePublished: uploadDate }),
       ...(duration && { timeRequired: duration }),
       ...(startupEntity && { about: startupEntity }),
+    });
+  }
+
+  if (options?.faqs?.length) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: options.faqs.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
+  };
+}
+
+/** Article + BreadcrumbList + FAQPage JSON-LD for /guides/[slug]/ AEO comparison guides. */
+export function guideGraphJsonLd(guide: {
+  slug: string;
+  title: string;
+  description: string;
+  published: string;
+  updated: string;
+  faqs: Array<{ q: string; a: string }>;
+}) {
+  const pageUrl = `${site.url}/guides/${guide.slug}/`;
+  const graph: Record<string, unknown>[] = [
+    breadcrumbList([
+      { name: "Home", path: "/" },
+      { name: "Guides", path: "/guides/" },
+      { name: guide.title, path: `/guides/${guide.slug}/` },
+    ]),
+    {
+      "@type": "Article",
+      "@id": `${pageUrl}#article`,
+      headline: guide.title,
+      description: guide.description,
+      url: pageUrl,
+      mainEntityOfPage: pageUrl,
+      inLanguage: "en",
+      datePublished: isoUploadDate(guide.published),
+      dateModified: isoUploadDate(guide.updated),
+      image: `${site.url}/og.png`,
+      author: { "@id": HOST_ID },
+      publisher: { "@id": ORG_ID },
+      isPartOf: { "@id": WEBSITE_ID },
+    },
+  ];
+
+  if (guide.faqs.length > 0) {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      mainEntity: guide.faqs.map(({ q, a }) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
     });
   }
 
