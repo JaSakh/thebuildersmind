@@ -9,14 +9,23 @@ export const site = {
     "Every episode, a European founder shows their product live — AI tools, app builders, SaaS and no-code — and tells the real story behind it: early prototypes, pivots, and scaling.",
   url: "https://thebuildersmind.show",
   host: "Jahid Sakhi",
+  founder: {
+    name: "Jahid Sakhi",
+    role: "Founder & Host",
+    photo: "/team/jahid-sakhi.jpg",
+    links: {
+      x: "https://x.com/ajahids",
+      linkedin: "https://www.linkedin.com/in/jahid-sakhi-0831a8176/",
+      substack: "https://substack.com/@ajahid",
+    },
+    ventures: [
+      { name: "Maybe Labs", url: "https://maybelabs.ai/" },
+      { name: "ShowMeYourSaaS", url: "https://showmeyoursaas.com/" },
+    ],
+  },
   builtBy: { name: "Basit Sakhi", url: "https://www.linkedin.com/in/basit-sakhi/" },
   email: "hello@buildersmind.com", // from the old site
   cadence: "New episodes every 1–2 weeks",
-  // From the old site's About page
-  team: [
-    { name: "Jahid Sakhi", role: "Host", photo: "/team/jahid-sakhi.jpg", linkedin: "https://www.linkedin.com/in/jahid-sakhi-0831a8176/" },
-    { name: "Laila Ratmane", role: "Growth", photo: "/team/laila-ratmane.jpg", linkedin: "https://www.linkedin.com/in/laila-ratmane/" },
-  ],
   links: {
     youtube: "https://www.youtube.com/@thebuildersmind",
     youtubeSubscribe: "https://www.youtube.com/@thebuildersmind?sub_confirmation=1",

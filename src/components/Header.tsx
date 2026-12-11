@@ -13,13 +13,17 @@ const nav = [
 ];
 
 export function LogoMark({ size = "md" }: { size?: "sm" | "md" }) {
-  const dim = size === "sm" ? "h-7 w-7 text-sm" : "h-8 w-8 text-base";
+  const px = size === "sm" ? 28 : 34;
+  const dim = size === "sm" ? "h-7 w-7" : "h-[34px] w-[34px]";
   return (
-    <span
-      className={`font-editorial inline-grid place-items-center rounded-full bg-ink font-bold text-white transition-transform duration-200 group-hover:scale-105 ${dim}`}
-    >
-      b.
-    </span>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo.png`}
+      alt=""
+      width={px}
+      height={px}
+      className={`shrink-0 rounded-full object-cover transition-transform duration-200 group-hover:scale-105 ${dim}`}
+    />
   );
 }
 
