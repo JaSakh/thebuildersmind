@@ -98,7 +98,7 @@ export default function Header() {
             >
               {n.label}
               {active && (
-                <span aria-hidden="true" className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-ink sm:inset-x-3" />
+                <span aria-hidden="true" className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-full bg-brand sm:inset-x-3" />
               )}
             </Link>
           );

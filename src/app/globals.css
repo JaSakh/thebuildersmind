@@ -7,9 +7,11 @@
   --color-line: #e5e5e3;
   --color-ink: #1c1b1a;
   --color-mute: #666460;
-  --color-brand: #e04f33;
-  --color-brand-hover: #c93f24;
-  --color-brand-soft: #e04f3314;
+  --color-brand: #a6261b;
+  --color-brand-hover: #8c1e15;
+  --color-brand-soft: #a6261b12;
+  --color-blush: #faf3f1;
+  --color-blush-line: #eedbd7;
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -100,7 +102,7 @@ body {
 .input:focus-visible {
   outline: none;
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px #e04f3322;
+  box-shadow: 0 0 0 3px #a6261b20;
 }
 
 a:focus-visible,

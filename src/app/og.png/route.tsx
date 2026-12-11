@@ -54,7 +54,7 @@ export function GET() {
           </div>
           <div
             style={{
-              background: "#e04f33",
+              background: "#a6261b",
               color: "#ffffff",
               padding: "10px 20px",
               borderRadius: 10,
@@ -71,19 +71,20 @@ export function GET() {
             display: "flex",
             flexDirection: "column",
             gap: 18,
-            background: "#242321",
-            color: "#ffffff",
+            background: "#faf3f1",
+            border: "2px solid #eedbd7",
+            color: "#1c1b1a",
             borderRadius: 24,
             padding: "44px 48px",
           }}
         >
-          <div style={{ fontSize: 18, color: "#b9b5ae", letterSpacing: "0.14em", textTransform: "uppercase" }}>
+          <div style={{ fontSize: 18, color: "#a6261b", fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase" }}>
             {`Podcast & Video Show · Hosted by ${site.host}`}
           </div>
-          <div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.03em" }}>
+          <div style={{ fontSize: 58, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.03em", fontFamily: "Georgia, serif" }}>
             Europe&apos;s founders. Live product demos.
           </div>
-          <div style={{ fontSize: 24, color: "#d2cec7", lineHeight: 1.35 }}>
+          <div style={{ fontSize: 24, color: "#666460", lineHeight: 1.35 }}>
             No pitch decks — founders share their screens, demo real products, and share honest lessons on building and scaling.
           </div>
         </div>
