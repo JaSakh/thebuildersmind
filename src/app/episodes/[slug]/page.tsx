@@ -4,7 +4,18 @@ import { notFound } from "next/navigation";
 import EpisodeCard from "@/components/EpisodeCard";
 import EpisodePlayer from "@/components/EpisodePlayer";
 import Newsletter from "@/components/Newsletter";
-import { episodes, getEpisode, related, slugOf, thumb, watchUrl } from "@/lib/episodes";
+import {
+  categorySlug,
+  companyMeta,
+  companySlug,
+  episodes,
+  getEpisode,
+  related,
+  seoTitleOf,
+  slugOf,
+  thumb,
+  watchUrl,
+} from "@/lib/episodes";
 import { episodeGraphJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { site } from "@/lib/site";
 
@@ -26,20 +37,22 @@ export async function generateMetadata({ params }: PageProps<"/episodes/[slug]">
       ? `${who} on ${site.name}: ${ep.title}. Live product demo and founder story.`
       : `${ep.title}, on ${site.name}.`;
   const canonical = `/episodes/${slug}/`;
+  const fullTitle = seoTitleOf(ep);
   return {
-    title: ep.title,
+    title: { absolute: fullTitle },
     description,
     alternates: { canonical },
     openGraph: {
       type: "video.episode",
       url: `${site.url}${canonical}`,
-      title: ep.title,
+      siteName: site.name,
+      title: fullTitle,
       description,
-      images: [{ url: thumb(ep.id), alt: ep.title }],
+      images: [{ url: thumb(ep.id), width: 1280, height: 720, alt: ep.title }],
     },
     twitter: {
       card: "summary_large_image",
-      title: ep.title,
+      title: fullTitle,
       description,
       images: [thumb(ep.id)],
     },
@@ -56,34 +69,100 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
   const published = ep.published
     ? new Date(`${ep.published}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
     : null;
+  const meta = ep.company ? companyMeta[ep.company] : undefined;
+  const startupHref = ep.company ? `/startups/${companySlug(ep.company)}/` : undefined;
+  const topicHref = `/topics/${categorySlug(ep.category)}/`;
+  const location = meta ? [meta.city, meta.country].filter(Boolean).join(", ") : "";
 
-  const facts: Array<[string, string]> = [
-    ...(ep.guest ? [["Guest", ep.guest] as [string, string]] : []),
-    ...(ep.role ? [["Role", ep.role] as [string, string]] : []),
-    ...(ep.company ? [["Product", ep.company] as [string, string]] : []),
-    ["Topic", ep.category],
-    ["Format", ep.kind === "tutorial" ? "Product tutorial" : "Founder demo & interview"],
-    ...(ep.duration ? [["Duration", ep.duration] as [string, string]] : []),
-    ...(published ? [["Published", published] as [string, string]] : []),
+  const facts: Array<{ label: string; value: string; href?: string; external?: boolean }> = [
+    ...(ep.guest ? [{ label: "Guest", value: ep.guest }] : []),
+    ...(ep.role ? [{ label: "Role", value: ep.role }] : []),
+    ...(ep.company ? [{ label: "Product", value: ep.company, href: startupHref }] : []),
+    ...(location ? [{ label: "Origin", value: location }] : []),
+    { label: "Topic", value: ep.category, href: topicHref },
+    { label: "Format", value: ep.kind === "tutorial" ? "Product tutorial" : "Founder demo & interview" },
+    ...(ep.duration ? [{ label: "Duration", value: ep.duration }] : []),
+    ...(published ? [{ label: "Published", value: published }] : []),
+    ...(meta?.website
+      ? [
+          {
+            label: "Website",
+            value: meta.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
+            href: meta.website,
+            external: true,
+          },
+        ]
+      : []),
   ];
 
   return (
     <article className="pt-8 md:pt-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <Link href="/episodes/" className="inline-flex items-center gap-1.5 text-sm font-medium text-mute transition-colors hover:text-ink">
-        ← All episodes
-      </Link>
+      <nav aria-label="Breadcrumb" className="text-xs font-medium text-mute">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link href="/" className="hover:text-ink">Home</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href={ep.kind === "tutorial" ? "/tutorials/" : "/episodes/"} className="hover:text-ink">
+              {ep.kind === "tutorial" ? "Tutorials" : "Episodes"}
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>
+            <Link href={topicHref} className="hover:text-ink">{ep.category}</Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="truncate text-ink">
+            {ep.company ?? ep.title}
+          </li>
+        </ol>
+      </nav>
 
       <div className="mt-6 grid gap-10 lg:grid-cols-[1fr_320px]">
         <div className="space-y-6">
           <EpisodePlayer id={ep.id} title={ep.title} chapters={ep.chapters}>
             <div className="space-y-2.5 border-b border-line pb-5">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand">
-                {[ep.category, ep.kind === "tutorial" ? "Tutorial" : "Founder episode", ep.duration, published]
+                <Link href={topicHref} className="hover:underline">{ep.category}</Link>
+                {" · "}
+                {[ep.kind === "tutorial" ? "Tutorial" : "Founder episode", ep.duration, published]
                   .filter(Boolean)
                   .join(" · ")}
               </p>
               <h1 className="text-2xl font-bold tracking-tight text-ink md:text-4xl md:leading-[1.12]">{ep.title}</h1>
+              {(ep.guest || ep.company) && (
+                <p className="text-sm text-mute md:text-[15px]">
+                  {ep.guest ? (
+                    <>
+                      Featuring <span className="font-semibold text-ink">{ep.guest}</span>
+                      {ep.role ? `, ${ep.role}` : ""}
+                      {ep.company && startupHref ? (
+                        <>
+                          {" "}at{" "}
+                          <Link
+                            href={startupHref}
+                            className="font-semibold text-ink underline decoration-line underline-offset-4 hover:text-brand"
+                          >
+                            {ep.company}
+                          </Link>
+                        </>
+                      ) : null}
+                    </>
+                  ) : ep.company && startupHref ? (
+                    <>
+                      Product walkthrough of{" "}
+                      <Link
+                        href={startupHref}
+                        className="font-semibold text-ink underline decoration-line underline-offset-4 hover:text-brand"
+                      >
+                        {ep.company}
+                      </Link>
+                    </>
+                  ) : null}
+                </p>
+              )}
             </div>
 
             {ep.notes?.split("\n\n").map((para, i) => (
@@ -107,14 +186,41 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
           <div className="rounded-xl border border-line bg-panel/60 p-5">
             <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-mute">Episode quick facts</h2>
             <dl className="mt-3 space-y-2 text-sm">
-              {facts.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-4 border-b border-line/80 pb-2 last:border-b-0 last:pb-0">
-                  <dt className="text-mute">{label}</dt>
-                  <dd className="text-right font-medium text-ink">{value}</dd>
+              {facts.map((item) => (
+                <div key={item.label} className="flex justify-between gap-4 border-b border-line/80 pb-2 last:border-b-0 last:pb-0">
+                  <dt className="shrink-0 text-mute">{item.label}</dt>
+                  <dd className="text-right font-medium text-ink">
+                    {item.href ? (
+                      item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="underline decoration-line underline-offset-4 hover:text-brand"
+                        >
+                          {item.value} ↗
+                        </a>
+                      ) : (
+                        <Link
+                          href={item.href}
+                          className="underline decoration-line underline-offset-4 hover:text-brand"
+                        >
+                          {item.value}
+                        </Link>
+                      )
+                    ) : (
+                      item.value
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
+          {startupHref && ep.company && (
+            <Link href={startupHref} className="btn btn-subtle w-full">
+              {ep.company} startup profile →
+            </Link>
+          )}
           <a href={watchUrl(ep.id)} target="_blank" rel="noopener noreferrer" className="btn btn-ghost w-full">
             Watch on YouTube ↗
           </a>
@@ -129,7 +235,9 @@ export default async function EpisodePage({ params }: PageProps<"/episodes/[slug
         <section className="mt-16 space-y-6 border-t border-line pt-10">
           <div className="flex items-baseline justify-between">
             <h2 className="text-xl font-bold tracking-tight text-ink">More like this</h2>
-            <Link href="/episodes/" className="text-sm font-medium text-mute hover:text-ink">All episodes →</Link>
+            <Link href={topicHref} className="text-sm font-medium text-mute hover:text-ink">
+              More in {ep.category} →
+            </Link>
           </div>
           <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
             {more.map((e) => <EpisodeCard key={e.id} ep={e} />)}

@@ -7,6 +7,7 @@ import { site } from "@/lib/site";
 const nav = [
   { href: "/", label: "Home", exact: true },
   { href: "/episodes/", label: "Episodes" },
+  { href: "/tutorials/", label: "Tutorials" },
   { href: "/founders/", label: "Founders" },
   { href: "/sponsor/", label: "Sponsor" },
   { href: "/about/", label: "About" },

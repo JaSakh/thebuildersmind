@@ -21,13 +21,14 @@ export default function Footer() {
         <div className="space-y-2.5 text-sm">
           <p className="font-semibold text-ink">Show</p>
           <Link href="/episodes/" className="block text-mute transition-colors hover:text-ink">All episodes</Link>
+          <Link href="/tutorials/" className="block text-mute transition-colors hover:text-ink">Product tutorials</Link>
           <Link href="/founders/" className="block text-mute transition-colors hover:text-ink">Featured founders</Link>
           <Link href="/apply/" className="block text-mute transition-colors hover:text-ink">Apply to demo</Link>
           <Link href="/sponsor/" className="block text-mute transition-colors hover:text-ink">Sponsor the show</Link>
           <Link href="/about/" className="block text-mute transition-colors hover:text-ink">About & FAQ</Link>
         </div>
         <div className="space-y-2.5 text-sm">
-          <p className="font-semibold text-ink">Listen & Follow</p>
+          <p className="font-semibold text-ink">Listen &amp; Follow</p>
           {social.map(([label, href]) => (
             <a
               key={label}
@@ -39,10 +40,17 @@ export default function Footer() {
               {label}
             </a>
           ))}
+          <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/feed.xml`} className="block text-mute transition-colors hover:text-ink">
+            RSS Feed
+          </a>
         </div>
       </div>
       <div className="border-t border-line py-5 text-center text-xs text-mute">
-        © {new Date().getFullYear()} {site.name} · Hosted by {site.host} · Website by{" "}
+        © {new Date().getFullYear()} {site.name} · Hosted by {site.host} ·{" "}
+        <a href={`${process.env.NEXT_PUBLIC_BASE_PATH}/llms.txt`} className="underline underline-offset-2 hover:text-ink">
+          llms.txt
+        </a>{" "}
+        · Website by{" "}
         <a href={site.builtBy.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-ink">
           {site.builtBy.name}
         </a>

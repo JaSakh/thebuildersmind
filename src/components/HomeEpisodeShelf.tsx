@@ -39,7 +39,10 @@ export default function HomeEpisodeShelf() {
   ];
 
   return (
-    <section aria-label="Episodes" className="space-y-6">
+    <section aria-labelledby="home-episodes-heading" className="space-y-6">
+      <h2 id="home-episodes-heading" className="sr-only">
+        Latest founder demos and tutorials
+      </h2>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div
           role="group"

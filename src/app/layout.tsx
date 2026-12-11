@@ -7,9 +7,18 @@ import Footer from "@/components/Footer";
 import { rootGraphJsonLd, serializeJsonLd } from "@/lib/jsonld";
 import { defaultOgImage, site } from "@/lib/site";
 
+const isMirror = Boolean(process.env.NEXT_PUBLIC_BASE_PATH);
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  alternates: { canonical: "/" },
+  ...(isMirror && { robots: { index: false, follow: false } }),
+  alternates: {
+    canonical: "/",
+    types: {
+      "application/rss+xml": [{ url: `${site.url}/feed.xml`, title: `${site.name} RSS Feed` }],
+      "text/plain": [{ url: `${site.url}/llms.txt`, title: `${site.name} LLMs Index` }],
+    },
+  },
   title: { default: `${site.name}: ${site.tagline}`, template: `%s · ${site.name}` },
   description: site.description,
   openGraph: {
