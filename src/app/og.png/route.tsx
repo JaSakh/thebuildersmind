@@ -1,7 +1,11 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
 
 export const dynamic = "force-static";
+
+const logoDataUri = `data:image/png;base64,${readFileSync(join(process.cwd(), "public/logo.png")).toString("base64")}`;
 
 export function GET() {
   return new ImageResponse(
@@ -29,23 +33,14 @@ export function GET() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div
-              style={{
-                width: 48,
-                height: 48,
-                borderRadius: 9999,
-                background: "#1c1b1a",
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 28,
-                fontWeight: 800,
-                fontFamily: "Georgia, serif",
-              }}
-            >
-              b.
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={logoDataUri}
+              alt=""
+              width={52}
+              height={52}
+              style={{ borderRadius: 9999 }}
+            />
             <div
               style={{
                 fontSize: 32,

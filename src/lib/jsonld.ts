@@ -35,7 +35,7 @@ export function rootGraphJsonLd() {
     site.links.instagram,
     site.links.tiktok,
   ];
-  const hostProfile = site.team.find((m) => m.name === site.host);
+  const { founder } = site;
 
   return {
     "@context": "https://schema.org",
@@ -45,6 +45,7 @@ export function rootGraphJsonLd() {
         "@id": ORG_ID,
         name: site.name,
         url: site.url,
+        logo: `${site.url}/logo.png`,
         description: site.description,
         sameAs,
         founder: { "@id": HOST_ID },
@@ -52,10 +53,16 @@ export function rootGraphJsonLd() {
       {
         "@type": "Person",
         "@id": HOST_ID,
-        name: site.host,
-        jobTitle: hostProfile?.role ?? "Host",
-        ...(hostProfile?.linkedin && { url: hostProfile.linkedin, sameAs: [hostProfile.linkedin] }),
+        name: founder.name,
+        jobTitle: founder.role,
+        url: founder.links.linkedin,
+        sameAs: [founder.links.x, founder.links.linkedin, founder.links.substack],
         worksFor: { "@id": ORG_ID },
+        affiliation: founder.ventures.map((v) => ({
+          "@type": "Organization",
+          name: v.name,
+          url: v.url,
+        })),
       },
       {
         "@type": "PodcastSeries",

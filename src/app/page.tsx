@@ -10,7 +10,7 @@ export default function Home() {
   const latest = episodes[0];
   const founderEpisodes = episodes.filter((e) => e.kind === "episode").length;
   const startupCount = companies().length;
-  const hostPhoto = site.team[0]?.photo ?? "/team/jahid-sakhi.jpg";
+  const { founder } = site;
 
   return (
     <div className="space-y-10 pb-6 pt-7 md:pt-9">
@@ -22,9 +22,14 @@ export default function Home() {
         <div className="grid items-center gap-7 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
           <div className="min-w-0 space-y-5">
             <div className="flex items-center gap-3">
-              <span className="font-editorial grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-white text-lg font-bold text-ink">
-                b.
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${process.env.NEXT_PUBLIC_BASE_PATH}/logo.png`}
+                alt=""
+                width={36}
+                height={36}
+                className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-white/15"
+              />
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#b9b5ae]">
                 Showcase · Hosted by {site.host}
               </p>
@@ -172,15 +177,15 @@ export default function Home() {
           <div className="flex items-center gap-3.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={`${process.env.NEXT_PUBLIC_BASE_PATH}${hostPhoto}`}
-              alt={site.host}
+              src={`${process.env.NEXT_PUBLIC_BASE_PATH}${founder.photo}`}
+              alt={founder.name}
               width={56}
               height={56}
               className="h-14 w-14 rounded-full border border-line object-cover object-top"
             />
             <div>
-              <p className="font-semibold text-ink">{site.host}</p>
-              <p className="text-sm text-mute">Host · {site.name}</p>
+              <p className="font-semibold text-ink">{founder.name}</p>
+              <p className="text-sm text-mute">{founder.role} · {site.name}</p>
             </div>
           </div>
 
@@ -190,6 +195,22 @@ export default function Home() {
             </h2>
             <p className="text-sm leading-relaxed text-mute md:text-[15px]">
               Most startup podcasts talk in abstractions. On {site.name}, European founders share their screens, walk through real products, and unpack what actually worked — from first prototype to paying customers.
+            </p>
+            <p className="text-xs text-mute">
+              Also founder of{" "}
+              <a href={founder.ventures[0].url} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline decoration-line underline-offset-4 hover:text-brand">
+                {founder.ventures[0].name}
+              </a>{" "}
+              &amp;{" "}
+              <a href={founder.ventures[1].url} target="_blank" rel="noopener noreferrer" className="font-medium text-ink underline decoration-line underline-offset-4 hover:text-brand">
+                {founder.ventures[1].name}
+              </a>
+              {" · "}
+              <a href={founder.links.x} target="_blank" rel="noopener noreferrer" className="hover:text-ink">X</a>
+              {" · "}
+              <a href={founder.links.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-ink">LinkedIn</a>
+              {" · "}
+              <a href={founder.links.substack} target="_blank" rel="noopener noreferrer" className="hover:text-ink">Substack</a>
             </p>
           </div>
 
